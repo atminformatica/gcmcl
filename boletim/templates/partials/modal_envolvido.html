@@ -1,0 +1,41 @@
+<div class="container-fluid px-0">
+    <!-- Barra de Pesquisa + Botão Cadastrar Nova Pessoa -->
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-8">
+            <label for="busca-envolvido-modal" class="form-label small text-body-secondary fw-semibold mb-1">
+                Pesquisar Pessoa Cadastrada (Nome, CPF ou Identidade)
+            </label>
+            <div class="input-group">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       id="busca-envolvido-modal"
+                       name="q"
+                       class="form-control"
+                       placeholder="Digite o nome, CPF ou RG..."
+                       value="{{ termo }}"
+                       autofocus
+                       hx-get="{% url 'boletim_envolvido_modal' boletim.pk %}"
+                       hx-trigger="keyup changed delay:300ms"
+                       hx-target="#tabela-resultados-envolvido"
+                       hx-swap="innerHTML">
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4 d-grid">
+            <button type="button"
+                    class="btn btn-success fw-semibold"
+                    hx-get="{% url 'boletim_envolvido_form' boletim.pk %}"
+                    hx-target="#conteudo-modal-envolvido"
+                    hx-swap="innerHTML">
+                <i class="bi bi-person-plus-fill me-1"></i> + Cadastrar Nova Pessoa
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabela de Resultados -->
+    <div id="tabela-resultados-envolvido">
+        {% include 'partials/tabela_busca_envolvido.html' %}
+    </div>
+</div>

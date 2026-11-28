@@ -1,0 +1,14 @@
+<!-- Alerta de sucesso no topo do Modal aberto -->
+<div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+    <i class="bi bi-check-circle-fill me-1"></i>
+    <strong>{{ pessoa_salva.nome }}</strong> vinculado(a) ao boletim! Pesquise ou cadastre o próximo abaixo.
+    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Fechar"></button>
+</div>
+
+<!-- Volta automaticamente para a tela de busca dentro do modal aberto -->
+{% include 'partials/modal_envolvido.html' %}
+
+<!-- Atualiza a Seção 3: Envolvidos lá na tela principal do Boletim (Out-of-Band) -->
+<div id="secao-envolvidos" hx-swap-oob="outerHTML">
+    {% include 'partials/lista_envolvidos.html' with object=boletim %}
+</div>

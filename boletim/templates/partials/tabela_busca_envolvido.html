@@ -1,0 +1,57 @@
+{% if envolvidos %}
+    <div class="table-responsive border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase">
+                <tr>
+                    <th>Nome</th>
+                    <th class="d-none d-sm-table-cell">CPF</th>
+                    <th class="d-none d-md-table-cell">Nascimento</th>
+                    <th class="text-end" style="width: 140px;">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pessoa in envolvidos %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-body-emphasis">{{ pessoa.nome }}</div>
+                        <!-- No celular mostra CPF abaixo do nome -->
+                        <div class="d-sm-none small text-body-secondary font-monospace">
+                            CPF: {{ pessoa.cpf|default:"Não informado" }}
+                        </div>
+                    </td>
+                    <td class="d-none d-sm-table-cell small font-monospace">
+                        {{ pessoa.cpf|default:"--" }}
+                    </td>
+                    <td class="d-none d-md-table-cell small text-body-secondary">
+                        {{ pessoa.datanascimento|date:"d/m/Y"|default:"--" }}
+                    </td>
+                    <td class="text-end">
+                        <button type="button"
+                                class="btn btn-primary btn-sm fw-semibold text-nowrap"
+                                hx-get="{% url 'boletim_envolvido_form' boletim.pk %}?envolvido_id={{ pessoa.id }}"
+                                hx-target="#conteudo-modal-envolvido"
+                                hx-swap="innerHTML">
+                            {% if pessoa.id in ids_no_boletim %}
+                                <i class="bi bi-pencil me-1"></i> Editar Vínculo
+                            {% else %}
+                                <i class="bi bi-check2-circle me-1"></i> Selecionar
+                            {% endif %}
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="text-center py-4 border rounded bg-body-tertiary">
+        <p class="small text-body-secondary mb-2">Nenhuma pessoa encontrada para "{{ termo }}".</p>
+        <button type="button"
+                class="btn btn-success btn-sm fw-semibold"
+                hx-get="{% url 'boletim_envolvido_form' boletim.pk %}"
+                hx-target="#conteudo-modal-envolvido"
+                hx-swap="innerHTML">
+            <i class="bi bi-person-plus-fill me-1"></i> Cadastrar Nova Pessoa
+        </button>
+    </div>
+{% endif %}

@@ -1,18 +1,21 @@
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, DetailView, UpdateView, DeleteView
 from . import models, forms
+from .models import Boletim, Envolvido, BoletimEnvolvimento
+from .forms import EnvolvidoForm, BoletimEnvolvimentoForm
 from gcms.models import Gcm
 from django.http import HttpResponse
 from django.contrib.auth.models import User 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 
+from django.db import transaction
 from django.views import View
-from django.shortcuts import redirect, get_object_or_404
+
+
 from django.utils import timezone
 from django.contrib import messages
-from django.urls import reverse
 
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = models.Boletim
@@ -249,3 +252,115 @@ class BoletimGuarnicaoRemoverView(LoginRequiredMixin, View):
         boletim.guarnicao.remove(gcm)
 
         return render(request, 'partials/lista_guarnicao.html', {'object': boletim})
+
+
+class BoletimEnvolvidoModalView(LoginRequiredMixin, View):
+    """Abre a busca de envolvidos no modal e filtra em tempo real."""
+    def get(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        termo = request.GET.get('q', '').strip()
+
+        envolvidos = Envolvido.objects.all().order_by('nome')
+
+        if termo:
+            termo_numerico = ''.join(filter(str.isdigit, termo))
+            filtro = Q(nome__icontains=termo) | Q(identidade__icontains=termo)
+            if termo_numerico:
+                filtro |= Q(cpf__icontains=termo_numerico)
+            envolvidos = envolvidos.filter(filtro)
+
+        envolvidos = envolvidos[:15]
+        ids_no_boletim = set(boletim.envolvimentos.values_list('envolvido_id', flat=True))
+
+        context = {
+            'boletim': boletim,
+            'envolvidos': envolvidos,
+            'ids_no_boletim': ids_no_boletim,
+            'termo': termo,
+        }
+
+        if 'q' in request.GET:
+            return render(request, 'partials/tabela_busca_envolvido.html', context)
+
+        return render(request, 'partials/modal_envolvido.html', context)
+
+
+class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
+    """Carrega o formulário (novo ou pessoa existente) e salva o vínculo no Boletim."""
+    def get(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        envolvido_id = request.GET.get('envolvido_id')
+
+        if envolvido_id:
+            envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
+            form_envolvido = EnvolvidoForm(instance=envolvido)
+        else:
+            envolvido = None
+            # Já inicia com cidade/UF padrão para agilizar o cadastro
+            form_envolvido = EnvolvidoForm(initial={
+                'cidade': 'CONSELHEIRO LAFAIETE',
+                'uf': 'MG',
+            })
+
+        form_vinculo = BoletimEnvolvimentoForm()
+
+        return render(request, 'partials/form_envolvido_modal.html', {
+            'boletim': boletim,
+            'envolvido': envolvido,
+            'form_envolvido': form_envolvido,
+            'form_vinculo': form_vinculo,
+        })
+
+    def post(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        envolvido_id = request.POST.get('envolvido_id')
+
+        envolvido = get_object_or_404(Envolvido, pk=envolvido_id) if envolvido_id else None
+
+        form_envolvido = EnvolvidoForm(request.POST, instance=envolvido)
+        form_vinculo = BoletimEnvolvimentoForm(request.POST)
+
+        if form_envolvido.is_valid() and form_vinculo.is_valid():
+            with transaction.atomic():
+                pessoa_salva = form_envolvido.save()
+                    # se o GCM selecionar alguém que já estava no boletim para corrigir o tipo de envolvimento ou marcar "Conduzido à Delegacia", ele atualiza sem dar erro de duplicidade!).
+                vinculo, criado = BoletimEnvolvimento.objects.update_or_create(
+                    boletim=boletim,
+                    envolvido=pessoa_salva,
+                    defaults={
+                        'tipo_envolvimento': form_vinculo.cleaned_data['tipo_envolvimento'],
+                        'conduzido_delegacia': form_vinculo.cleaned_data['conduzido_delegacia'],
+                        'resistencia_abordagem': form_vinculo.cleaned_data['resistencia_abordagem'],
+                        'uso_algemas': form_vinculo.cleaned_data['uso_algemas'],
+                    }
+                )
+
+            # Volta para a tela inicial de busca dentro do modal aberto + atualiza a lista na tela principal
+            envolvidos = Envolvido.objects.all().order_by('nome')[:15]
+            ids_no_boletim = set(boletim.envolvimentos.values_list('envolvido_id', flat=True))
+
+            return render(request, 'partials/resposta_salvar_envolvido.html', {
+                'boletim': boletim,
+                'pessoa_salva': pessoa_salva,
+                'envolvidos': envolvidos,
+                'ids_no_boletim': ids_no_boletim,
+                'termo': '',
+            })
+
+        # Se houver erro de validação (ex: CPF inválido), devolve o formulário com os erros
+        return render(request, 'partials/form_envolvido_modal.html', {
+            'boletim': boletim,
+            'envolvido': envolvido,
+            'form_envolvido': form_envolvido,
+            'form_vinculo': form_vinculo,
+        })
+
+
+class BoletimEnvolvidoRemoverView(LoginRequiredMixin, View):
+    """Remove o vínculo do envolvido neste boletim e atualiza a seção na tela principal."""
+    def post(self, request, pk, envolvimento_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        vinculo = get_object_or_404(BoletimEnvolvimento, pk=envolvimento_id, boletim=boletim)
+        vinculo.delete()
+
+        return render(request, 'partials/lista_envolvidos.html', {'object': boletim})
