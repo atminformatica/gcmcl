@@ -17,6 +17,13 @@ from django.views import View
 from django.utils import timezone
 from django.contrib import messages
 
+# from xhtml2pdf import pisa
+# # usado pra pegar caminho da pasta static pra usar no pdf
+# from django.shortcuts import render
+# from django.contrib.staticfiles import finders
+# from io import BytesIO
+# from django.template.loader import get_template
+
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = models.Boletim
     template_name = 'boletim_list.html'
@@ -460,7 +467,6 @@ class BoletimVeiculoFormView(LoginRequiredMixin, View):
             'form_vinculo': form_vinculo,
         })
 
-
 class BoletimVeiculoRemoverView(LoginRequiredMixin, View):
     """Remove o vínculo do veículo neste boletim e atualiza a seção na tela principal."""
     def post(self, request, pk, veiculo_associado_id, *args, **kwargs):
@@ -469,3 +475,55 @@ class BoletimVeiculoRemoverView(LoginRequiredMixin, View):
         vinculo.delete()
 
         return render(request, 'partials/lista_veiculos.html', {'object': boletim})
+
+
+
+# class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
+#     permission_required = 'bulletins.view_boletim'
+
+#     def get(self, request, pk):
+#         bulletin = Boletim.objects.prefetch_related('boletimenvolvimento_set__envolvido').get(pk=pk)
+#         template_path = 'bulletin_pdf.html'
+#         #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
+#         caminhologolocal = finders.find('images/brasao.png')
+#         envolvimentos = bulletin.boletimenvolvimento_set.all()
+#         print(bulletin.historico)
+        
+#         total_envolvimentos = envolvimentos.count()
+#         array_envolvidosvazios = []
+#         if total_envolvimentos < 5:
+#             for i in range(total_envolvimentos + 1, 6):
+#                 array_envolvidosvazios.append(i)
+
+#         conteudo_historico = bulletin.historico
+#         if conteudo_historico:
+#             # Conta o número de linhas
+#             total_linhas_historico = conteudo_historico.count('\n') + 1            
+#         else:
+#             total_linhas_historico = 0
+#         linhas_para_loop = range(1,  56-total_linhas_historico)
+
+#         context = {
+#             'bulletin': bulletin,
+#             'envolvimentos': envolvimentos,
+#             'array_envolvidosvazios': array_envolvidosvazios,
+#             'caminho_local_logo': caminhologolocal,
+#             'linhas_para_loop': linhas_para_loop,
+#         }
+
+#         template = get_template(template_path)
+#         html = template.render(context)
+
+#         # Cria um buffer de memória
+#         response = HttpResponse(content_type='application/pdf')
+#         response['Content-Disposition'] = 'inline; filename="boletim.pdf"'
+
+#         result = BytesIO()
+#         pdf = pisa.pisaDocument(BytesIO(html.encode('utf-8')), result)
+
+#         if not pdf.err:
+#             response.write(result.getvalue())
+#             return response
+#         else:
+#             return HttpResponse('Erro ao gerar PDF', status=500)
+

@@ -22,4 +22,5 @@ urlpatterns = [
     path('<int:pk>/veiculos/form/', views.BoletimVeiculoFormView.as_view(), name='boletim_veiculo_form'),
     path('<int:pk>/veiculos/remover/<int:veiculo_associado_id>/', views.BoletimVeiculoRemoverView.as_view(), name='boletim_veiculo_remover'),
 
+    # path('boletim/<int:pk>/pdf/', views.BulletinPDFView.as_view(), name='bulletin_pdf'),
 ]

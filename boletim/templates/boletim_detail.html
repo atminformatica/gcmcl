@@ -22,6 +22,7 @@
                         </a>
                     {% endif %}
                 {% else %}
+                    {% comment %} <a href="{% url 'bulletin_pdf' bulletin.pk %}" target="_blank" class="btn btn-info mt-3">Gerar/Imprimir PDF</a> {% endcomment %}
                     <a href="{% url 'boletim_detail' boletim.id %}" class="btn btn-success btn-sm fw-semibold">
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i> Visualizar PDF
                     </a>
