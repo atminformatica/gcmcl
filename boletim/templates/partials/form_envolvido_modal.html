@@ -1,209 +1,111 @@
-<div class="container-fluid px-0">
+
     <!-- Botão Voltar para Busca -->
-    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-        <button type="button"
-                class="btn btn-outline-secondary btn-sm"
-                hx-get="{% url 'boletim_envolvido_modal' boletim.pk %}"
-                hx-target="#conteudo-modal-envolvido"
-                hx-swap="innerHTML">
-            <i class="bi bi-arrow-left me-1"></i> Voltar para Busca
-        </button>
-
-        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-            {% if envolvido %}Editando Cadastro Existente{% else %}Novo Cadastro{% endif %}
-        </span>
-    </div>
-
-    <form hx-post="{% url 'boletim_envolvido_form' boletim.pk %}"
-          hx-target="#conteudo-modal-envolvido"
-          hx-swap="innerHTML">
-        {% csrf_token %}
-
-        {% if envolvido %}
-            <input type="hidden" name="envolvido_id" value="{{ envolvido.id }}">
-        {% endif %}
-
-        <!-- BLOCO A: Dados do Envolvimento neste Boletim (Em destaque no topo) -->
-        <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #f59e0b !important;">
-            <div class="card-header bg-transparent border-bottom py-2">
-                <h6 class="fw-bold text-uppercase mb-0 text-warning-emphasis small">
-                    1. Participação neste Boletim
-                </h6>
-            </div>
-            <div class="card-body p-3">
-                <div class="row g-3 align-items-center">
-                    <div class="col-12 col-md-4">
-                        <div class="form-floating">
-                            {{ form_vinculo.tipo_envolvimento }}
-                            <label for="{{ form_vinculo.tipo_envolvimento.id_for_label }}">Tipo de Envolvimento *</label>
-                        </div>
-                        {% if form_vinculo.tipo_envolvimento.errors %}
-                            <div class="text-danger small mt-1">{{ form_vinculo.tipo_envolvimento.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="col-12 col-md-8 d-flex flex-wrap gap-3 pt-md-2">
-                        <div class="form-check form-switch">
-                            {{ form_vinculo.conduzido_delegacia }}
-                            <label class="form-check-label fw-semibold small" for="{{ form_vinculo.conduzido_delegacia.id_for_label }}">
-                                Conduzido à Delegacia
-                            </label>
-                        </div>
-
-                        <div class="form-check form-switch">
-                            {{ form_vinculo.resistencia_abordagem }}
-                            <label class="form-check-label fw-semibold small" for="{{ form_vinculo.resistencia_abordagem.id_for_label }}">
-                                Resistência à Abordagem
-                            </label>
-                        </div>
-
-                        <div class="form-check form-switch">
-                            {{ form_vinculo.uso_algemas }}
-                            <label class="form-check-label fw-semibold small" for="{{ form_vinculo.uso_algemas.id_for_label }}">
-                                Uso de Algemas
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- BLOCO B: Dados Pessoais do Envolvido -->
-        <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #1ea0ba !important;">
-            <div class="card-header bg-transparent border-bottom py-2">
-                <h6 class="fw-bold text-uppercase mb-0 small" style="color: #1ea0ba;">
-                    2. Qualificação Pessoal
-                </h6>
-            </div>
-            <div class="card-body p-3">
-                <div class="row g-2">
-                    <div class="col-12 col-md-6">
-                        <div class="form-floating">
-                            {{ form_envolvido.nome }}
-                            <label for="{{ form_envolvido.nome.id_for_label }}">Nome Completo *</label>
-                        </div>
-                        {% if form_envolvido.nome.errors %}
-                            <div class="text-danger small mt-1">{{ form_envolvido.nome.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.cpf }}
-                            <label for="{{ form_envolvido.cpf.id_for_label }}">CPF</label>
-                        </div>
-                        {% if form_envolvido.cpf.errors %}
-                            <div class="text-danger small mt-1">{{ form_envolvido.cpf.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.datanascimento }}
-                            <label for="{{ form_envolvido.datanascimento.id_for_label }}">Nascimento</label>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.identidade }}
-                            <label for="{{ form_envolvido.identidade.id_for_label }}">Identidade (RG)</label>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.orgao_expedidor }}
-                            <label for="{{ form_envolvido.orgao_expedidor.id_for_label }}">Órgão Exp.</label>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.sexo }}
-                            <label for="{{ form_envolvido.sexo.id_for_label }}">Sexo</label>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-md-3">
-                        <div class="form-floating">
-                            {{ form_envolvido.telefone }}
-                            <label for="{{ form_envolvido.telefone.id_for_label }}">Telefone</label>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <div class="form-floating">
-                            {{ form_envolvido.mae }}
-                            <label for="{{ form_envolvido.mae.id_for_label }}">Nome da Mãe</label>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <div class="form-floating">
-                            {{ form_envolvido.pai }}
-                            <label for="{{ form_envolvido.pai.id_for_label }}">Nome do Pai</label>
-                        </div>
-                    </div>
-
-                    <div class="col-12"><hr class="my-1"></div>
-
-                    <div class="col-4 col-md-2">
-                        <div class="form-floating">
-                            {{ form_envolvido.cep }}
-                            <label for="{{ form_envolvido.cep.id_for_label }}">CEP</label>
-                        </div>
-                    </div>
-
-                    <div class="col-8 col-md-6">
-                        <div class="form-floating">
-                            {{ form_envolvido.endereco }}
-                            <label for="{{ form_envolvido.endereco.id_for_label }}">Endereço</label>
-                        </div>
-                    </div>
-
-                    <div class="col-4 col-md-2">
-                        <div class="form-floating">
-                            {{ form_envolvido.numero }}
-                            <label for="{{ form_envolvido.numero.id_for_label }}">Número</label>
-                        </div>
-                    </div>
-
-                    <div class="col-8 col-md-2">
-                        <div class="form-floating">
-                            {{ form_envolvido.complemento }}
-                            <label for="{{ form_envolvido.complemento.id_for_label }}">Compl.</label>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-5">
-                        <div class="form-floating">
-                            {{ form_envolvido.bairro }}
-                            <label for="{{ form_envolvido.bairro.id_for_label }}">Bairro</label>
-                        </div>
-                    </div>
-
-                    <div class="col-9 col-md-5">
-                        <div class="form-floating">
-                            {{ form_envolvido.cidade }}
-                            <label for="{{ form_envolvido.cidade.id_for_label }}">Cidade</label>
-                        </div>
-                    </div>
-
-                    <div class="col-3 col-md-2">
-                        <div class="form-floating">
-                            {{ form_envolvido.uf }}
-                            <label for="{{ form_envolvido.uf.id_for_label }}">UF</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="d-flex justify-content-end gap-2">
-            <button type="submit" class="btn btn-success fw-semibold px-4">
-                <i class="bi bi-check2-circle me-1"></i> Salvar e Vincular ao Boletim
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    hx-get="{% url 'boletim_envolvido_modal' boletim.pk %}"
+                    hx-target="#conteudo-modal-envolvido"
+                    hx-swap="innerHTML">
+                <i class="bi bi-arrow-left me-1"></i> Voltar para Busca
             </button>
+
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                {% if envolvido %}Editando Cadastro Existente{% else %}Novo Cadastro{% endif %}
+            </span>
         </div>
-    </form>
-</div>
+
+        <form hx-post="{% url 'boletim_envolvido_form' boletim.pk %}"
+            hx-target="#conteudo-modal-envolvido"
+            hx-swap="innerHTML">
+            {% csrf_token %}
+
+            {% if envolvido %}
+                <input type="hidden" name="envolvido_id" value="{{ envolvido.id }}">
+            {% endif %}
+
+            <!-- BLOCO A: Dados do Envolvimento neste Boletim (Em destaque no topo) -->
+            <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #f59e0b !important;">
+                <div class="card-header bg-transparent border-bottom py-2">
+                    <h6 class="fw-bold text-uppercase mb-0 text-warning-emphasis small">
+                        1. Participação neste Boletim
+                    </h6>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-4">
+                            <div class="form-floating">
+                                {{ form_vinculo.tipo_envolvimento }}
+                                <label for="{{ form_vinculo.tipo_envolvimento.id_for_label }}">Tipo de Envolvimento *</label>
+                            </div>
+                            {% if form_vinculo.tipo_envolvimento.errors %}
+                                <div class="text-danger small mt-1">{{ form_vinculo.tipo_envolvimento.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-8 d-flex flex-wrap gap-3 pt-md-2">
+                            <div class="form-check form-switch">
+                                {{ form_vinculo.conduzido_delegacia }}
+                                <label class="form-check-label fw-semibold small" for="{{ form_vinculo.conduzido_delegacia.id_for_label }}">
+                                    Conduzido à Delegacia
+                                </label>
+                            </div>
+
+                            <div class="form-check form-switch">
+                                {{ form_vinculo.resistencia_abordagem }}
+                                <label class="form-check-label fw-semibold small" for="{{ form_vinculo.resistencia_abordagem.id_for_label }}">
+                                    Resistência à Abordagem
+                                </label>
+                            </div>
+
+                            <div class="form-check form-switch">
+                                {{ form_vinculo.uso_algemas }}
+                                <label class="form-check-label fw-semibold small" for="{{ form_vinculo.uso_algemas.id_for_label }}">
+                                    Uso de Algemas
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCO B: Dados Pessoais do Envolvido -->
+            <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #1ea0ba !important;">
+                <div class="card-header bg-transparent border-bottom py-2">
+                    <h6 class="fw-bold text-uppercase mb-0 small" style="color: #1ea0ba;">
+                        2. Qualificação Pessoal
+                    </h6>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-2">
+                        <c-_campo_input :field="form_envolvido.nome" cols="col-12 col-md-6" label="Nome" maxlength="150"/>
+                        <c-_campo_input :field="form_envolvido.cpf" cols="col-12 col-md-3" label="CPF" maxlength="14"/>
+                        <c-_campo_input :field="form_envolvido.datanascimento" cols="col-12 col-md-3" type="date" label="Nascimento" maxlength="14"/>
+                        <c-_campo_input :field="form_envolvido.identidade" cols="col-12 col-md-3" label="Identidade" maxlength="20"/>
+                        <c-_campo_input :field="form_envolvido.orgao_expedidor" cols="col-12 col-md-3" label="Órgão Exp." maxlength="15"/>
+                        <c-_campo_select :field="form_envolvido.sexo" cols="col-12 col-md-3" label="Sexo" empty_label="Selecione..."/>
+                        <c-_campo_input :field="form_envolvido.telefone" cols="col-12 col-md-3" label="Telefone" maxlength="15"/>
+                        <c-_campo_input :field="form_envolvido.mae" cols="col-12 col-md-6" label="Mãe" maxlength="150"/>
+                        <c-_campo_input :field="form_envolvido.pai" cols="col-12 col-md-6" label="Pai" maxlength="150"/>
+
+                        <div class="col-12"><hr class="my-1"></div>
+
+                        <c-_campo_input :field="form_envolvido.cep" cols="col-4 col-md-2" label="CEP" maxlength="9"/>
+                        <c-_campo_input :field="form_envolvido.endereco" cols="col-12 col-md-6" label="Endereço" maxlength="150"/>    
+                        <c-_campo_input :field="form_envolvido.numero" cols="col-12 col-md-2" label="Numero" maxlength="10"/>    
+                        <c-_campo_input :field="form_envolvido.complemento" cols="col-12 col-md-2" label="Complemento" maxlength="60"/>    
+                        <c-_campo_input :field="form_envolvido.bairro" cols="col-12 col-md-5" label="Bairro" maxlength="60"/>    
+                        <c-_campo_input :field="form_envolvido.cidade" cols="col-12 col-md-5" label="Cidade" maxlength="60"/>    
+                        <c-_campo_input :field="form_envolvido.uf" cols="col-12 col-md-2" label="UF" maxlength="2"/>    
+                    </div>
+                </div>
+            </div>
+            {% comment %} barra botoes fixa em baixo da tela {% endcomment %}
+            <div class="sticky-bottom bg-body border-top py-3 mt-4 d-flex justify-content-start gap-2 shadow-sm">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="submit" class="btn btn-sm btn-success fw-semibold px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Salvar e Vincular ao Boletim
+                </button>
+            </div>
+            
+        </form>
+
