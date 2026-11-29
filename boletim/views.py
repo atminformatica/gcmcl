@@ -17,12 +17,12 @@ from django.views import View
 from django.utils import timezone
 from django.contrib import messages
 
-# from xhtml2pdf import pisa
-# # usado pra pegar caminho da pasta static pra usar no pdf
-# from django.shortcuts import render
-# from django.contrib.staticfiles import finders
-# from io import BytesIO
-# from django.template.loader import get_template
+from xhtml2pdf import pisa
+# usado pra pegar caminho da pasta static pra usar no pdf
+from django.shortcuts import render
+from django.contrib.staticfiles import finders
+from io import BytesIO
+from django.template.loader import get_template
 
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = models.Boletim
@@ -477,53 +477,63 @@ class BoletimVeiculoRemoverView(LoginRequiredMixin, View):
         return render(request, 'partials/lista_veiculos.html', {'object': boletim})
 
 
+class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    permission_required = 'boletim.view_boletim'
 
-# class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
-#     permission_required = 'bulletins.view_boletim'
+    def get(self, request, pk):
+        #envolvimentos e veiculos_acossicaods sao os related_names nas tabelas
+        #BoletimEnvolvimento e BoletimVeiculos
+        queryset = Boletim.objects.prefetch_related(
+            'envolvimentos__envolvido',
+            'veiculos_associados__veiculo',
+        )
+        bulletin = get_object_or_404(queryset, pk=pk)
 
-#     def get(self, request, pk):
-#         bulletin = Boletim.objects.prefetch_related('boletimenvolvimento_set__envolvido').get(pk=pk)
-#         template_path = 'bulletin_pdf.html'
-#         #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
-#         caminhologolocal = finders.find('images/brasao.png')
-#         envolvimentos = bulletin.boletimenvolvimento_set.all()
-#         print(bulletin.historico)
+        envolvimentos = bulletin.envolvimentos.all()
+        veiculos = bulletin.veiculos_associados.all()
+
+        template_path = 'bulletin_pdf.html'
+        #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
+        caminhologolocal = finders.find('images/brasao.png')
+        # envolvimentos = bulletin.boletimenvolvimento_set.all()
+        print(bulletin.historico)
         
-#         total_envolvimentos = envolvimentos.count()
-#         array_envolvidosvazios = []
-#         if total_envolvimentos < 5:
-#             for i in range(total_envolvimentos + 1, 6):
-#                 array_envolvidosvazios.append(i)
+        total_envolvimentos = envolvimentos.count()
+        array_envolvidosvazios = []
+        if total_envolvimentos < 5:
+            for i in range(total_envolvimentos + 1, 6):
+                array_envolvidosvazios.append(i)
 
-#         conteudo_historico = bulletin.historico
-#         if conteudo_historico:
-#             # Conta o número de linhas
-#             total_linhas_historico = conteudo_historico.count('\n') + 1            
-#         else:
-#             total_linhas_historico = 0
-#         linhas_para_loop = range(1,  56-total_linhas_historico)
+        conteudo_historico = bulletin.historico
+        if conteudo_historico:
+            # Conta o número de linhas
+            total_linhas_historico = conteudo_historico.count('\n') + 1            
+        else:
+            total_linhas_historico = 0
+        linhas_para_loop = range(1,  56-total_linhas_historico)
 
-#         context = {
-#             'bulletin': bulletin,
-#             'envolvimentos': envolvimentos,
-#             'array_envolvidosvazios': array_envolvidosvazios,
-#             'caminho_local_logo': caminhologolocal,
-#             'linhas_para_loop': linhas_para_loop,
-#         }
+        context = {
+            'bulletin': bulletin,
+            'envolvimentos': envolvimentos,
+            'veiculos': veiculos,
+            'array_envolvidosvazios': array_envolvidosvazios,
+            'caminho_local_logo': caminhologolocal,
+            'linhas_para_loop': linhas_para_loop,
+        }
 
-#         template = get_template(template_path)
-#         html = template.render(context)
+        template = get_template(template_path)
+        html = template.render(context)
 
-#         # Cria um buffer de memória
-#         response = HttpResponse(content_type='application/pdf')
-#         response['Content-Disposition'] = 'inline; filename="boletim.pdf"'
+        # Cria um buffer de memória
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = 'inline; filename="boletim.pdf"'
 
-#         result = BytesIO()
-#         pdf = pisa.pisaDocument(BytesIO(html.encode('utf-8')), result)
+        result = BytesIO()
+        pdf = pisa.pisaDocument(BytesIO(html.encode('utf-8')), result)
 
-#         if not pdf.err:
-#             response.write(result.getvalue())
-#             return response
-#         else:
-#             return HttpResponse('Erro ao gerar PDF', status=500)
+        if not pdf.err:
+            response.write(result.getvalue())
+            return response
+        else:
+            return HttpResponse('Erro ao gerar PDF', status=500)
 

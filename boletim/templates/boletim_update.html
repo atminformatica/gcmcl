@@ -101,7 +101,7 @@
                                     name="{{ form.historico.html_name }}"
                                     class="form-control {% if form.historico.errors %}is-invalid{% endif %}"
                                     style="height: 210px;"
-                        >{{ form.cursos.value|default_if_none:'' }}</textarea>
+                        >{{ form.historico.value|default_if_none:'' }}</textarea>
                         <label for="{{ form.historico.id_for_label }}" class="form-label mb-0"><small>Histórico:</small></label>
                     </div>                
                 </div>
