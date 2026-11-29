@@ -1,0 +1,46 @@
+
+    <!-- Barra de Pesquisa + Botão Cadastrar Novo Veículo -->
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-8">
+            <label for="busca-veiculo-modal" class="form-label small text-body-secondary fw-semibold mb-1">
+                Pesquisar Veículo Cadastrado (Placa, Marca/Modelo ou Chassi)
+            </label>
+            <div class="input-group">
+                <span class="input-group-text bg-body-tertiary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       id="busca-veiculo-modal"
+                       name="q"
+                       class="form-control"
+                       placeholder="Digite a placa, modelo ou chassi..."
+                       value="{{ termo }}"
+                       autofocus
+                       hx-get="{% url 'boletim_veiculo_modal' boletim.pk %}"
+                       hx-trigger="keyup changed delay:300ms"
+                       hx-target="#tabela-resultados-veiculo"
+                       hx-swap="innerHTML">
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4 d-grid">
+            <button type="button"
+                    class="btn btn-success fw-semibold"
+                    hx-get="{% url 'boletim_veiculo_form' boletim.pk %}"
+                    hx-target="#conteudo-modal-veiculo"
+                    hx-swap="innerHTML">
+                <i class="bi bi-car-front-fill me-1"></i> + Cadastrar Novo Veículo
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabela de Resultados -->
+    <div id="tabela-resultados-veiculo">
+        {% include 'partials/tabela_busca_veiculo.html' %}
+    </div>
+
+    {% comment %} barra botoes fixa em baixo {% endcomment %}
+    <div class="sticky-bottom bg-body py-3 mt-4 d-flex justify-content-start gap-2 shadow-sm">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+    </div>
+

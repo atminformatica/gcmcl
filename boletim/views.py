@@ -1,8 +1,8 @@
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, DetailView, UpdateView, DeleteView
 from . import models, forms
-from .models import Boletim, Envolvido, BoletimEnvolvimento
-from .forms import EnvolvidoForm, BoletimEnvolvimentoForm
+from .models import Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo
+from .forms import EnvolvidoForm, BoletimEnvolvimentoForm,  VeiculoForm, BoletimVeiculoForm
 from gcms.models import Gcm
 from django.http import HttpResponse
 from django.contrib.auth.models import User 
@@ -364,3 +364,108 @@ class BoletimEnvolvidoRemoverView(LoginRequiredMixin, View):
         vinculo.delete()
 
         return render(request, 'partials/lista_envolvidos.html', {'object': boletim})
+
+class BoletimVeiculoModalView(LoginRequiredMixin, View):
+    """Abre a busca de veículos no modal e filtra por placa, modelo ou chassi em tempo real."""
+    def get(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        termo = request.GET.get('q', '').strip()
+
+        veiculos = Veiculo.objects.all().order_by('-id')
+
+        if termo:
+            termo_limpo = termo.replace('-', '').replace(' ', '').upper()
+            veiculos = veiculos.filter(
+                Q(placa__icontains=termo_limpo) |
+                Q(marca_modelo__icontains=termo) |
+                Q(chassi__icontains=termo_limpo)
+            )
+
+        veiculos = veiculos[:15]
+        ids_no_boletim = set(boletim.veiculos_associados.values_list('veiculo_id', flat=True))
+
+        context = {
+            'boletim': boletim,
+            'veiculos': veiculos,
+            'ids_no_boletim': ids_no_boletim,
+            'termo': termo,
+        }
+
+        if 'q' in request.GET:
+            return render(request, 'partials/tabela_busca_veiculo.html', context)
+
+        return render(request, 'partials/modal_veiculo.html', context)
+
+
+class BoletimVeiculoFormView(LoginRequiredMixin, View):
+    """Carrega o formulário (novo veículo ou existente) e salva o vínculo no Boletim."""
+    def get(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        veiculo_id = request.GET.get('veiculo_id')
+
+        if veiculo_id:
+            veiculo = get_object_or_404(Veiculo, pk=veiculo_id)
+            form_veiculo = VeiculoForm(instance=veiculo)
+            vinculo_existente = BoletimVeiculo.objects.filter(boletim=boletim, veiculo=veiculo).first()
+            form_vinculo = BoletimVeiculoForm(instance=vinculo_existente)
+        else:
+            veiculo = None
+            form_veiculo = VeiculoForm(initial={'uf': 'MG'})
+            form_vinculo = BoletimVeiculoForm()
+
+        return render(request, 'partials/form_veiculo_modal.html', {
+            'boletim': boletim,
+            'veiculo': veiculo,
+            'form_veiculo': form_veiculo,
+            'form_vinculo': form_vinculo,
+        })
+
+    def post(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        veiculo_id = request.POST.get('veiculo_id')
+
+        veiculo = get_object_or_404(Veiculo, pk=veiculo_id) if veiculo_id else None
+
+        form_veiculo = VeiculoForm(request.POST, instance=veiculo)
+        form_vinculo = BoletimVeiculoForm(request.POST)
+
+        if form_veiculo.is_valid() and form_vinculo.is_valid():
+            with transaction.atomic():
+                veiculo_salvo = form_veiculo.save()
+
+                BoletimVeiculo.objects.update_or_create(
+                    boletim=boletim,
+                    veiculo=veiculo_salvo,
+                    defaults={
+                        'procedimento_adotado': form_vinculo.cleaned_data['procedimento_adotado'],
+                    }
+                )
+
+            # Volta para a tela inicial de busca dentro do modal aberto + atualiza a lista na tela principal
+            veiculos = Veiculo.objects.all().order_by('-id')[:15]
+            ids_no_boletim = set(boletim.veiculos_associados.values_list('veiculo_id', flat=True))
+
+            return render(request, 'partials/resposta_salvar_veiculo.html', {
+                'boletim': boletim,
+                'veiculo_salvo': veiculo_salvo,
+                'veiculos': veiculos,
+                'ids_no_boletim': ids_no_boletim,
+                'termo': '',
+            })
+
+        return render(request, 'partials/form_veiculo_modal.html', {
+            'boletim': boletim,
+            'veiculo': veiculo,
+            'form_veiculo': form_veiculo,
+            'form_vinculo': form_vinculo,
+        })
+
+
+class BoletimVeiculoRemoverView(LoginRequiredMixin, View):
+    """Remove o vínculo do veículo neste boletim e atualiza a seção na tela principal."""
+    def post(self, request, pk, veiculo_associado_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        vinculo = get_object_or_404(BoletimVeiculo, pk=veiculo_associado_id, boletim=boletim)
+        vinculo.delete()
+
+        return render(request, 'partials/lista_veiculos.html', {'object': boletim})

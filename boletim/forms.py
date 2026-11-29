@@ -1,12 +1,155 @@
 # app: boletim/forms.py
 from django import forms
 from . import models
-from .models import Boletim, Envolvido, BoletimEnvolvimento
+from .models import Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo
+
+class VeiculoForm(forms.ModelForm):
+    class Meta:
+        model = Veiculo
+        fields = [
+            'placa',
+            'uf',
+            'marca_modelo',
+            'cor',
+            'categoria',
+            'ano_fabricacao',
+            'ano_modelo',
+            'chassi',
+            'numero_motor',
+            'avarias',
+            'observacoes',
+        ]
+        widgets = {
+            'placa': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'ABC1D23', 'maxlength': '8'}),
+            'uf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'MG', 'maxlength': '2'}),
+            'marca_modelo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: VW / GOL 1.0'}),
+            'cor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: PRATA'}),
+            'categoria': forms.Select(attrs={'class': 'form-select'}),
+            'ano_fabricacao': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '2020'}),
+            'ano_modelo': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '2021'}),
+            'chassi': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'Chassi (17 dígitos)', 'maxlength': '20'}),
+            'numero_motor': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'Nº do Motor'}),
+            'avarias': forms.Textarea(attrs={'class': 'form-control', 'style': 'height: 85px;', 'placeholder': 'Descreva avarias visíveis...'}),
+            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'style': 'height: 85px;', 'placeholder': 'Observações adicionais...'}),
+        }
+
+    def clean_placa(self):
+        placa = self.cleaned_data.get('placa')
+        if placa:
+            placa_limpa = placa.replace('-', '').replace(' ', '').strip().upper()
+            return placa_limpa if placa_limpa else None
+        return None
+
+    def clean_chassi(self):
+        chassi = self.cleaned_data.get('chassi')
+        if chassi:
+            chassi_limpo = chassi.replace(' ', '').strip().upper()
+            return chassi_limpo if chassi_limpo else None
+        return None
+
+    def clean_numero_motor(self):
+        motor = self.cleaned_data.get('numero_motor')
+        if motor:
+            motor_limpo = motor.replace(' ', '').strip().upper()
+            return motor_limpo if motor_limpo else None
+        return None
+
+
+class BoletimVeiculoForm(forms.ModelForm):
+    class Meta:
+        model = BoletimVeiculo
+        fields = [
+            'procedimento_adotado',
+        ]
+        widgets = {
+            'procedimento_adotado': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+
+class EnvolvidoForm(forms.ModelForm):
+    class Meta:
+        model = Envolvido
+        fields = [
+            'nome',
+            'cpf',
+            'identidade',
+            'orgao_expedidor',
+            'datanascimento',
+            'sexo',
+            'telefone',
+            'mae',
+            'pai',
+            'cep',
+            'endereco',
+            'numero',
+            'complemento',
+            'bairro',
+            'cidade',
+            'uf',
+        ]
+        widgets = {
+            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome completo'}),
+            'cpf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '000.000.000-00', 'maxlength': '14'}),
+            'identidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'RG'}),
+            'orgao_expedidor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: SSP/MG'}),
+            'datanascimento': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'sexo': forms.Select(attrs={'class': 'form-select'}),
+            'telefone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '(31) 99999-9999'}),
+            'mae': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome da mãe'}),
+            'pai': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome do pai'}),
+            'cep': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '36400-000', 'maxlength': '9'}),
+            'endereco': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Rua / Avenida'}),
+            'numero': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nº'}),
+            'complemento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apto / Casa'}),
+            'bairro': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Bairro'}),
+            'cidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cidade'}),
+            'uf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'MG', 'maxlength': '2'}),
+        }
+    '''validacao se tem 11 digitos o cpf'''
+    def clean_cpf(self):
+        cpf = self.cleaned_data.get('cpf')
+        if cpf:
+            cpf_limpo = ''.join(filter(str.isdigit, cpf))
+            if not cpf_limpo:
+                return None
+            if len(cpf_limpo) != 11:
+                raise forms.ValidationError('O CPF deve conter exatamente 11 dígitos.')
+            return cpf_limpo
+        return None
+
+    def clean_cep(self):
+        cep = self.cleaned_data.get('cep')
+        if cep:
+            return ''.join(filter(str.isdigit, cep))
+        return ''
+
+    def clean_telefone(self):
+        telefone = self.cleaned_data.get('telefone')
+        if telefone:
+            return ''.join(filter(str.isdigit, telefone))
+        return ''
+
+
+class BoletimEnvolvimentoForm(forms.ModelForm):
+    class Meta:
+        model = BoletimEnvolvimento
+        fields = [
+            'tipo_envolvimento',
+            'conduzido_delegacia',
+            'resistencia_abordagem',
+            'uso_algemas',
+        ]
+        widgets = {
+            'tipo_envolvimento': forms.Select(attrs={'class': 'form-select'}),
+            'conduzido_delegacia': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+            'resistencia_abordagem': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+            'uso_algemas': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+        }
 
 
 class BoletimForm(forms.ModelForm):
     class Meta:
-        model = models.Boletim
+        model = Boletim
 
         fields = [
             'tipo_boletim',
@@ -120,159 +263,3 @@ class BoletimForm(forms.ModelForm):
             reds_limpo = reds.strip().upper()
             return reds_limpo if reds_limpo else None
         return None
-
-
-class VeiculoForm(forms.ModelForm):
-    class Meta:
-        model = models.Veiculo
-
-        fields = [
-            'categoria',
-            'placa',
-            'uf',
-            'marca_modelo',
-            'cor',
-            'ano_fabricacao',
-            'ano_modelo',
-            'chassi',
-            'numero_motor',
-            'situacao_veiculo',
-            'avarias',
-            'observacoes',
-        ]
-
-        widgets = {
-            'categoria': forms.Select(attrs={'class': 'form-select'}),
-            'placa': forms.TextInput(attrs={'class': 'form-control', 'maxlength': 8}),
-            'uf': forms.TextInput(attrs={'class': 'form-control', 'maxlength': 2}),
-            'marca_modelo': forms.TextInput(attrs={'class': 'form-control'}),
-            'cor': forms.TextInput(attrs={'class': 'form-control'}),
-            'ano_fabricacao': forms.NumberInput(attrs={'class': 'form-control', 'min': 1900, 'max': 2100}),
-            'ano_modelo': forms.NumberInput(attrs={'class': 'form-control', 'min': 1900, 'max': 2100}),
-            'chassi': forms.TextInput(attrs={'class': 'form-control', 'maxlength': 17}),
-            'numero_motor': forms.TextInput(attrs={'class': 'form-control'}),
-            'situacao_veiculo': forms.TextInput(attrs={'class': 'form-control'}),
-            'avarias': forms.TextInput(attrs={'class': 'form-control'}),
-            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-        }
-
-        labels = {
-            'categoria': 'Categoria',
-            'placa': 'Placa',
-            'uf': 'UF',
-            'marca_modelo': 'Marca / Modelo',
-            'cor': 'Cor',
-            'ano_fabricacao': 'Ano de Fabricação',
-            'ano_modelo': 'Ano do Modelo',
-            'chassi': 'Chassi',
-            'numero_motor': 'Número do Motor',
-            'situacao_veiculo': 'Situação do Veículo',
-            'avarias': 'Avarias',
-            'observacoes': 'Observações',
-        }
-
-    def clean_placa(self):
-        placa = self.cleaned_data.get('placa', '')
-        return placa.replace('-', '').replace(' ', '').strip().upper()
-
-    def clean_chassi(self):
-        chassi = self.cleaned_data.get('chassi', '')
-        return chassi.replace(' ', '').strip().upper()
-
-
-class BoletimVeiculoForm(forms.ModelForm):
-    class Meta:
-        model = models.BoletimVeiculo
-
-        fields = [
-            'procedimento_adotado',
-        ]
-
-        widgets = {
-            'procedimento_adotado': forms.Select(attrs={'class': 'form-select'}),
-        }
-
-        labels = {
-            'procedimento_adotado': 'Procedimento Adotado',
-        }
-
-
-class EnvolvidoForm(forms.ModelForm):
-    class Meta:
-        model = Envolvido
-        fields = [
-            'nome',
-            'cpf',
-            'identidade',
-            'orgao_expedidor',
-            'datanascimento',
-            'sexo',
-            'telefone',
-            'mae',
-            'pai',
-            'cep',
-            'endereco',
-            'numero',
-            'complemento',
-            'bairro',
-            'cidade',
-            'uf',
-        ]
-        widgets = {
-            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome completo'}),
-            'cpf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '000.000.000-00', 'maxlength': '14'}),
-            'identidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'RG'}),
-            'orgao_expedidor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: SSP/MG'}),
-            'datanascimento': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'sexo': forms.Select(attrs={'class': 'form-select'}),
-            'telefone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '(31) 99999-9999'}),
-            'mae': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome da mãe'}),
-            'pai': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome do pai'}),
-            'cep': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '36400-000', 'maxlength': '9'}),
-            'endereco': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Rua / Avenida'}),
-            'numero': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nº'}),
-            'complemento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apto / Casa'}),
-            'bairro': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Bairro'}),
-            'cidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cidade'}),
-            'uf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'MG', 'maxlength': '2'}),
-        }
-    '''validacao se tem 11 digitos o cpf'''
-    def clean_cpf(self):
-        cpf = self.cleaned_data.get('cpf')
-        if cpf:
-            cpf_limpo = ''.join(filter(str.isdigit, cpf))
-            if not cpf_limpo:
-                return None
-            if len(cpf_limpo) != 11:
-                raise forms.ValidationError('O CPF deve conter exatamente 11 dígitos.')
-            return cpf_limpo
-        return None
-
-    def clean_cep(self):
-        cep = self.cleaned_data.get('cep')
-        if cep:
-            return ''.join(filter(str.isdigit, cep))
-        return ''
-
-    def clean_telefone(self):
-        telefone = self.cleaned_data.get('telefone')
-        if telefone:
-            return ''.join(filter(str.isdigit, telefone))
-        return ''
-
-
-class BoletimEnvolvimentoForm(forms.ModelForm):
-    class Meta:
-        model = BoletimEnvolvimento
-        fields = [
-            'tipo_envolvimento',
-            'conduzido_delegacia',
-            'resistencia_abordagem',
-            'uso_algemas',
-        ]
-        widgets = {
-            'tipo_envolvimento': forms.Select(attrs={'class': 'form-select'}),
-            'conduzido_delegacia': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
-            'resistencia_abordagem': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
-            'uso_algemas': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
-        }

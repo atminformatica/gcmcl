@@ -1,0 +1,61 @@
+<!-- Template parcial: Lista de Veículos vinculados ao Boletim -->
+<div id="secao-veiculos" class="card h-100 bg-body-tertiary mb-3 border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+    <div class="card-header bg-transparent border-bottom py-2 px-3 w-100 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+            4. Veículos
+        </h2>
+        <button type="button" 
+                class="btn btn-primary btn-sm fw-semibold text-nowrap ms-auto" 
+                data-bs-toggle="modal" 
+                data-bs-target="#modalVeiculo"
+                hx-get="{% url 'boletim_veiculo_modal' object.pk %}"
+                hx-target="#conteudo-modal-veiculo">
+            <i class="bi bi-car-front-fill me-1"></i> Adicionar Veículo
+        </button>
+    </div>
+
+    <div class="card-body p-3 d-flex flex-column gap-2" id="lista-veiculos">
+        {% for item in object.veiculos_associados.all %}
+            <div class="p-2 px-3 rounded bg-body border d-flex justify-content-between align-items-center gap-2">
+                <div class="overflow-hidden">
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                        <span class="badge bg-body-secondary text-body-emphasis border font-monospace">
+                            {{ item.veiculo.placa|default:"SEM PLACA" }}{% if item.veiculo.uf %} / {{ item.veiculo.uf }}{% endif %}
+                        </span>
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle text-uppercase">
+                            {{ item.get_procedimento_adotado_display }}
+                        </span>
+                    </div>
+                    <div class="fw-bold text-body-emphasis text-truncate">
+                        {{ item.veiculo.marca_modelo|default:"Modelo não informado" }}{% if item.veiculo.cor %} - {{ item.veiculo.cor }}{% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-1">
+                    <!-- Botão Editar Veículo/Procedimento -->
+                    <button type="button" 
+                            class="btn btn-outline-warning btn-sm" 
+                            title="Editar Veículo"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#modalVeiculo"
+                            hx-get="{% url 'boletim_veiculo_form' object.pk %}?veiculo_id={{ item.veiculo.id }}"
+                            hx-target="#conteudo-modal-veiculo">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+
+                    <!-- Botão Remover do Boletim -->
+                    <button type="button" 
+                            class="btn btn-outline-danger btn-sm" 
+                            title="Remover do Boletim"
+                            hx-post="{% url 'boletim_veiculo_remover' object.pk item.id %}"
+                            hx-target="#secao-veiculos"
+                            hx-swap="outerHTML">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        {% empty %}
+            <span class="small text-body-secondary fst-italic">Nenhum veículo registrado neste boletim.</span>
+        {% endfor %}
+    </div>
+</div>

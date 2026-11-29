@@ -17,4 +17,9 @@ urlpatterns = [
     path('<int:pk>/envolvidos/modal/', views.BoletimEnvolvidoModalView.as_view(), name='boletim_envolvido_modal'),
     path('<int:pk>/envolvidos/form/', views.BoletimEnvolvidoFormView.as_view(), name='boletim_envolvido_form'),
     path('<int:pk>/envolvidos/remover/<int:envolvimento_id>/', views.BoletimEnvolvidoRemoverView.as_view(), name='boletim_envolvido_remover'),
+    # Rotas htmx de veiculos
+    path('<int:pk>/veiculos/modal/', views.BoletimVeiculoModalView.as_view(), name='boletim_veiculo_modal'),
+    path('<int:pk>/veiculos/form/', views.BoletimVeiculoFormView.as_view(), name='boletim_veiculo_form'),
+    path('<int:pk>/veiculos/remover/<int:veiculo_associado_id>/', views.BoletimVeiculoRemoverView.as_view(), name='boletim_veiculo_remover'),
+
 ]

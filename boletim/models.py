@@ -1,6 +1,90 @@
 from django.db import models
 
 
+class Envolvido(models.Model):
+    OPCOES_SEXO = [
+        ('MASCULINO', 'Masculino'),
+        ('FEMININO', 'Feminino'),
+    ]
+    OPCOES_ESTADO_CIVIL = [
+        ('SOLTEIRO', 'Solteiro(a)'),
+        ('CASADO', 'Casado(a)'),
+        ('DIVORCIADO', 'Divorciado(a)'),
+        ('VIUVO', 'Viúvo(a)'),
+        ('SEPARADO', 'Separado(a) judicialmente'),
+        ('UNIAO_ESTAVEL', 'União Estável'),
+    ]
+
+    nome = models.CharField(max_length=150, db_index=True, verbose_name='NOME')
+    sexo = models.CharField(
+        max_length=10,
+        choices=OPCOES_SEXO,
+        blank=True,
+        default='',
+        verbose_name='SEXO'
+    )
+    pai = models.CharField(max_length=150, blank=True, default='', verbose_name='PAI')
+    mae = models.CharField(max_length=150, blank=True, default='', verbose_name='MÃE')
+    naturalidade = models.CharField(max_length=100, blank=True, default='', verbose_name='NATURALIDADE')
+    datanascimento = models.DateField(blank=True, null=True, verbose_name='DATA DE NASCIMENTO')
+    endereco = models.CharField(max_length=150, blank=True, default='', verbose_name='ENDEREÇO')
+    numero = models.CharField(max_length=10, blank=True, default='', verbose_name='NÚMERO')
+    bairro = models.CharField(max_length=60, blank=True, default='', verbose_name='BAIRRO')
+    complemento = models.CharField(max_length=60, blank=True, default='', verbose_name='COMPLEMENTO')
+    cidade = models.CharField(max_length=60, blank=True, default='', verbose_name='CIDADE')
+    uf = models.CharField(max_length=2, blank=True, default='', verbose_name='UF')
+    cep = models.CharField(max_length=9, blank=True, default='', verbose_name='CEP')
+    telefone = models.CharField(max_length=15, blank=True, default='', verbose_name='TELEFONE')
+    estadocivil = models.CharField(
+        max_length=20,
+        choices=OPCOES_ESTADO_CIVIL,
+        blank=True,
+        default='SOLTEIRO',
+        verbose_name='ESTADO CIVIL',
+    )
+    ocupacao_atual = models.CharField(max_length=100, blank=True, default='', verbose_name='OCUPAÇÃO ATUAL')
+    cpf = models.CharField(
+        max_length=14,
+        blank=True,
+        null=True,
+        unique=True,
+        db_index=True,
+        verbose_name='CPF'
+    )
+    identidade = models.CharField(max_length=20, blank=True, default='', verbose_name='IDENTIDADE')
+    orgao_expedidor = models.CharField(max_length=15, blank=True, default='', verbose_name='ÓRGÃO EXPEDIDOR')
+    email = models.EmailField(blank=True, default='', verbose_name='EMAIL')
+    escolaridade = models.CharField(max_length=50, blank=True, default='', verbose_name='ESCOLARIDADE')
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data-Hora cadastro')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Data-Hora atualizado')
+
+    class Meta:
+        verbose_name = 'Envolvido'
+        verbose_name_plural = 'Envolvidos'
+        ordering = ['nome']
+
+    def save(self, *args, **kwargs):
+        if self.nome:
+            self.nome = self.nome.strip().upper()
+        if self.pai:
+            self.pai = self.pai.strip().upper()
+        if self.mae:
+            self.mae = self.mae.strip().upper()
+        if self.uf:
+            self.uf = self.uf.strip().upper()
+
+        if self.cpf:
+            self.cpf = self.cpf.replace('.', '').replace('-', '').strip()
+        else:
+            self.cpf = None
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.nome} ({self.cpf})" if self.cpf else self.nome
+
+
 class Veiculo(models.Model):
     OPCOES_CATEGORIA = [
         ('AUTOMOVEL', 'Automóvel'),
@@ -101,90 +185,6 @@ class Veiculo(models.Model):
     def __str__(self):
         identificador = self.placa if self.placa else (self.chassi or self.numero_motor or 'SEM IDENTIFICAÇÃO')
         return f"{self.marca_modelo} - {identificador}" if self.marca_modelo else identificador
-
-
-class Envolvido(models.Model):
-    OPCOES_SEXO = [
-        ('MASCULINO', 'Masculino'),
-        ('FEMININO', 'Feminino'),
-    ]
-    OPCOES_ESTADO_CIVIL = [
-        ('SOLTEIRO', 'Solteiro(a)'),
-        ('CASADO', 'Casado(a)'),
-        ('DIVORCIADO', 'Divorciado(a)'),
-        ('VIUVO', 'Viúvo(a)'),
-        ('SEPARADO', 'Separado(a) judicialmente'),
-        ('UNIAO_ESTAVEL', 'União Estável'),
-    ]
-
-    nome = models.CharField(max_length=150, db_index=True, verbose_name='NOME')
-    sexo = models.CharField(
-        max_length=10,
-        choices=OPCOES_SEXO,
-        blank=True,
-        default='',
-        verbose_name='SEXO'
-    )
-    pai = models.CharField(max_length=150, blank=True, default='', verbose_name='PAI')
-    mae = models.CharField(max_length=150, blank=True, default='', verbose_name='MÃE')
-    naturalidade = models.CharField(max_length=100, blank=True, default='', verbose_name='NATURALIDADE')
-    datanascimento = models.DateField(blank=True, null=True, verbose_name='DATA DE NASCIMENTO')
-    endereco = models.CharField(max_length=150, blank=True, default='', verbose_name='ENDEREÇO')
-    numero = models.CharField(max_length=10, blank=True, default='', verbose_name='NÚMERO')
-    bairro = models.CharField(max_length=60, blank=True, default='', verbose_name='BAIRRO')
-    complemento = models.CharField(max_length=60, blank=True, default='', verbose_name='COMPLEMENTO')
-    cidade = models.CharField(max_length=60, blank=True, default='', verbose_name='CIDADE')
-    uf = models.CharField(max_length=2, blank=True, default='', verbose_name='UF')
-    cep = models.CharField(max_length=9, blank=True, default='', verbose_name='CEP')
-    telefone = models.CharField(max_length=15, blank=True, default='', verbose_name='TELEFONE')
-    estadocivil = models.CharField(
-        max_length=20,
-        choices=OPCOES_ESTADO_CIVIL,
-        blank=True,
-        default='SOLTEIRO',
-        verbose_name='ESTADO CIVIL',
-    )
-    ocupacao_atual = models.CharField(max_length=100, blank=True, default='', verbose_name='OCUPAÇÃO ATUAL')
-    cpf = models.CharField(
-        max_length=14,
-        blank=True,
-        null=True,
-        unique=True,
-        db_index=True,
-        verbose_name='CPF'
-    )
-    identidade = models.CharField(max_length=20, blank=True, default='', verbose_name='IDENTIDADE')
-    orgao_expedidor = models.CharField(max_length=15, blank=True, default='', verbose_name='ÓRGÃO EXPEDIDOR')
-    email = models.EmailField(blank=True, default='', verbose_name='EMAIL')
-    escolaridade = models.CharField(max_length=50, blank=True, default='', verbose_name='ESCOLARIDADE')
-
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data-Hora cadastro')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='Data-Hora atualizado')
-
-    class Meta:
-        verbose_name = 'Envolvido'
-        verbose_name_plural = 'Envolvidos'
-        ordering = ['nome']
-
-    def save(self, *args, **kwargs):
-        if self.nome:
-            self.nome = self.nome.strip().upper()
-        if self.pai:
-            self.pai = self.pai.strip().upper()
-        if self.mae:
-            self.mae = self.mae.strip().upper()
-        if self.uf:
-            self.uf = self.uf.strip().upper()
-
-        if self.cpf:
-            self.cpf = self.cpf.replace('.', '').replace('-', '').strip()
-        else:
-            self.cpf = None
-
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.nome} ({self.cpf})" if self.cpf else self.nome
 
 
 class Boletim(models.Model):
@@ -304,13 +304,13 @@ class Boletim(models.Model):
 
     # ----- RELACIONAMENTOS MANY-TO-MANY EXPLÍCITOS -----------------------------------------
     envolvidos = models.ManyToManyField(
-        Envolvido,
+        'Envolvido',
         through='BoletimEnvolvimento',
         related_name='boletins_envolvido',
         verbose_name='ENVOLVIDOS'
     )
     veiculos = models.ManyToManyField(
-        Veiculo,
+        'Veiculo',
         through='BoletimVeiculo',
         related_name='boletins_veiculo',
         verbose_name='VEÍCULOS'
@@ -346,6 +346,46 @@ class Boletim(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_boletim_display()} Nº {self.numero_boletim}"
+
+
+class BoletimVeiculo(models.Model):
+    OPCOES_PROCEDIMENTO = [
+        ('APREENDIDO', 'Apreendido'),
+        ('RETIDO', 'Retido'),
+        ('REMOVIDO', 'Removido'),
+        ('LIBERADO_LOCAL', 'Liberado no Local'),
+        ('APENAS_ENVOLVIDO', 'Apenas envolvido'),
+    ]
+    boletim = models.ForeignKey(
+        'Boletim',
+        on_delete=models.CASCADE,
+        related_name='veiculos_associados',
+        verbose_name='BOLETIM'
+    )
+    veiculo = models.ForeignKey(
+        'Veiculo',
+        on_delete=models.CASCADE,
+        related_name='historico_boletins',
+        verbose_name='VEÍCULO'
+    )
+    procedimento_adotado = models.CharField(
+        max_length=30,
+        choices=OPCOES_PROCEDIMENTO,
+        default='APENAS_ENVOLVIDO',
+        verbose_name='PROCEDIMENTO ADOTADO'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data-Hora cadastro')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Data-Hora atualizado')
+
+    class Meta:
+        verbose_name = 'Veículo no Boletim'
+        verbose_name_plural = 'Veículos no Boletim'
+        constraints = [
+            models.UniqueConstraint(fields=['boletim', 'veiculo'], name='unique_boletim_veiculo')
+        ]
+
+    def __str__(self):
+        return f"{self.veiculo} - {self.get_procedimento_adotado_display()} no Boletim {self.boletim.numero_boletim}"
 
 
 class BoletimEnvolvimento(models.Model):
@@ -394,44 +434,3 @@ class BoletimEnvolvimento(models.Model):
     def __str__(self):
         return f"{self.envolvido.nome} - {self.get_tipo_envolvimento_display()} no Boletim {self.boletim.numero_boletim}"
 
-
-class BoletimVeiculo(models.Model):
-    OPCOES_PROCEDIMENTO = [
-        ('APREENDIDO', 'Apreendido'),
-        ('RETIDO', 'Retido'),
-        ('REMOVIDO', 'Removido'),
-        ('LIBERADO_LOCAL', 'Liberado no Local'),
-        ('APENAS_ENVOLVIDO', 'Apenas envolvido'),
-    ]
-
-    boletim = models.ForeignKey(
-        Boletim,
-        on_delete=models.CASCADE,
-        related_name='veiculos_associados',
-        verbose_name='BOLETIM'
-    )
-    veiculo = models.ForeignKey(
-        Veiculo,
-        on_delete=models.CASCADE,
-        related_name='historico_boletins',
-        verbose_name='VEÍCULO'
-    )
-    procedimento_adotado = models.CharField(
-        max_length=30,
-        choices=OPCOES_PROCEDIMENTO,
-        default='APENAS_ENVOLVIDO',
-        verbose_name='PROCEDIMENTO ADOTADO'
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data-Hora cadastro')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='Data-Hora atualizado')
-
-    class Meta:
-        verbose_name = 'Veículo no Boletim'
-        verbose_name_plural = 'Veículos no Boletim'
-        constraints = [
-            models.UniqueConstraint(fields=['boletim', 'veiculo'], name='unique_boletim_veiculo')
-        ]
-
-    def __str__(self):
-        return f"{self.veiculo} - {self.get_procedimento_adotado_display()} no Boletim {self.boletim.numero_boletim}"

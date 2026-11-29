@@ -1,0 +1,14 @@
+<!-- Alerta de sucesso no topo do Modal aberto -->
+<div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+    <i class="bi bi-check-circle-fill me-1"></i>
+    Veículo <strong>{{ veiculo_salvo.placa|default:"SEM PLACA" }} ({{ veiculo_salvo.marca_modelo|default:"" }})</strong> vinculado ao boletim!
+    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Fechar"></button>
+</div>
+
+<!-- Volta automaticamente para a tela de busca dentro do modal aberto -->
+{% include 'partials/modal_veiculo.html' %}
+
+<!-- Atualiza a Seção 4: Veículos lá na tela principal do Boletim (Out-of-Band) -->
+<div id="secao-veiculos" hx-swap-oob="outerHTML">
+    {% include 'partials/lista_veiculos.html' with object=boletim %}
+</div>

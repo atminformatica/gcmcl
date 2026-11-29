@@ -84,87 +84,11 @@
 
             <!-- BLOCO 3: Envolvidos e Veículos (Áreas Dinâmicas) -->
             {% include 'partials/lista_envolvidos.html' %}
-            {% comment %} <div class="row g-3 mb-3">
-                
-                <!-- Coluna Envolvidos -->
-                <div class="col-12 col-xl-6">
-                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
-                        <div class="card-header bg-transparent border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
-                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
-                                3. Envolvidos
-                            </h2>
-                            <button type="button" class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEnvolvido">
-                                <i class="bi bi-person-plus-fill me-1"></i> Adicionar Envolvido
-                            </button>
-                        </div>
-                        <div class="card-body p-3 d-flex flex-column gap-2" id="lista-envolvidos">
-                            
-                            <!-- Item Fictício 1 -->
-                            <div class="p-2 px-3 rounded bg-body border d-flex justify-content-between align-items-center gap-2">
-                                <div class="overflow-hidden">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">SOLICITANTE</span>
-                                    </div>
-                                    <div class="fw-bold  text-truncate">CARLOS ALBERTO DA SILVA</div>
-                                </div>
-                                <button type="button" class="btn btn-outline-danger btn-sm" title="Remover do Boletim">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
 
-                            <!-- Item Fictício 2 -->
-                            <div class="p-2 px-3 rounded bg-body border d-flex justify-content-between align-items-center gap-2">
-                                <div class="overflow-hidden">
-                                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                                        <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">AUTOR</span>
-                                        <span class="badge text-bg-danger" style="font-size: 0.68rem;">Conduzido DP</span>
-                                        <span class="badge text-bg-secondary" style="font-size: 0.68rem;">Algemas</span>
-                                    </div>
-                                    <div class="fw-bold text-body-emphasis text-truncate">MARCOS VINÍCIUS OLIVEIRA</div>
-                                </div>
-                                <button type="button" class="btn btn-outline-danger btn-sm" title="Remover do Boletim">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
+            <!-- BLOCO 4: Veiculos -->
+            {% include 'partials/lista_veiculos.html' %}
 
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Coluna Veículos -->
-                <div class="col-12 col-xl-6">
-                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
-                        <div class="card-header bg-transparent border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
-                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
-                                4. Veículos
-                            </h2>
-                            <button type="button" class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalVeiculo">
-                                <i class="bi bi-car-front-fill me-1"></i> Adicionar Veículo
-                            </button>
-                        </div>
-                        <div class="card-body p-3 d-flex flex-column gap-2" id="lista-veiculos">
-                            
-                            <!-- Item Fictício 1 -->
-                            <div class="p-2 px-3 rounded bg-body border d-flex justify-content-between align-items-center gap-2">
-                                <div class="overflow-hidden">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <span class="badge bg-body-secondary text-body-emphasis border font-monospace">ABC1D23 / MG</span>
-                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">APREENDIDO</span>
-                                    </div>
-                                    <div class="fw-bold text-body-emphasis text-truncate">VW / GOL 1.0 - PRATA</div>
-                                </div>
-                                <button type="button" class="btn btn-outline-danger btn-sm" title="Remover do Boletim">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-            </div> {% endcomment %}
-
-            <!-- BLOCO 4: Histórico / Relato da Ocorrência -->
+            <!-- BLOCO 5: Histórico / Relato da Ocorrência -->
             <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #1ea0ba !important;">
                 <div class="card-header bg-transparent border-bottom py-2 px-3 px-sm-4">
                     <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
@@ -282,7 +206,7 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
-            <div class="modal-body container" id="conteudo-modal-envolvido">
+            <div class="container modal-body" id="conteudo-modal-envolvido">
                 <p class="text-body-secondary">Área de pesquisa e formulário de Envolvido será carregada aqui via HTMX...</p>
             </div>
             
@@ -300,12 +224,10 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
-            <div class="modal-body" id="conteudo-modal-veiculo">
+            <div class="container modal-body" id="conteudo-modal-veiculo">
                 <p class="text-body-secondary">Área de pesquisa e formulário de Veículo será carregada aqui via HTMX...</p>
             </div>
-            <div class="modal-footer bg-body-tertiary">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-            </div>
+            
         </div>
     </div>
 </div>
@@ -320,7 +242,7 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
-            <div class="modal-body" id="conteudo-modal-guarnicao">
+            <div class="container modal-body" id="conteudo-modal-guarnicao">
                 <p class="text-body-secondary">Área de pesquisa por Nome de Guerra ou Matrícula será carregada aqui via HTMX...</p>
             </div>
             <div class="modal-footer bg-body-tertiary">
