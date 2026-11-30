@@ -3,16 +3,16 @@ from django.db import models
 
 class Envolvido(models.Model):
     OPCOES_SEXO = [
-        ('MASCULINO', 'Masculino'),
-        ('FEMININO', 'Feminino'),
+        ('MASCULINO', 'MASCULINO'),
+        ('FEMININO', 'FEMININO'),
     ]
     OPCOES_ESTADO_CIVIL = [
-        ('SOLTEIRO', 'Solteiro(a)'),
-        ('CASADO', 'Casado(a)'),
-        ('DIVORCIADO', 'Divorciado(a)'),
-        ('VIUVO', 'Viúvo(a)'),
-        ('SEPARADO', 'Separado(a) judicialmente'),
-        ('UNIAO_ESTAVEL', 'União Estável'),
+        ('SOLTEIRO', 'SOLTEIRO(A)'),
+        ('CASADO', 'CASADO(A)'),
+        ('DIVORCIADO', 'DIVORCIADO(a)'),
+        ('VIUVO', 'VIÚVO(a)'),
+        ('SEPARADO', 'SEPARADO(A) JUDICIALMENTE'),
+        ('UNIAO_ESTAVEL', 'UNIÃO ESTÁVEL'),
     ]
 
     nome = models.CharField(max_length=150, db_index=True, verbose_name='NOME')
@@ -87,16 +87,16 @@ class Envolvido(models.Model):
 
 class Veiculo(models.Model):
     OPCOES_CATEGORIA = [
-        ('AUTOMOVEL', 'Automóvel'),
-        ('MOTOCICLETA', 'Motocicleta'),
-        ('MOTO_ELETRICA_1000W', 'Moto elétrica até 1000W'),
-        ('CAMINHONETE', 'Caminhonete'),
-        ('CAMINHAO', 'Caminhão'),
-        ('ONIBUS', 'Ônibus'),
-        ('MICRO_ONIBUS', 'Micro-Ônibus'),
-        ('REBOQUE', 'Reboque'),
-        ('BICICLETA', 'Bicicleta'),
-        ('OUTRO', 'Outro'),
+        ('AUTOMOVEL', 'AUTOMÓVEL'),
+        ('MOTOCICLETA', 'MOTOCICLETA'),
+        ('MOTO_ELETRICA_1000W', 'MOTO ELÉLTRICA ATÉ 1000W'),
+        ('CAMINHONETE', 'CAMINHONETE'),
+        ('CAMINHAO', 'CAMINHÃO'),
+        ('ONIBUS', 'ÔNIBUS'),
+        ('MICRO_ONIBUS', 'MICRO-ÔNIBUS'),
+        ('REBOQUE', 'REBOQUE'),
+        ('BICICLETA', 'BICICLETA'),
+        ('OUTRO', 'OUTRO'),
     ]
 
     categoria = models.CharField(
@@ -189,19 +189,19 @@ class Veiculo(models.Model):
 
 class Boletim(models.Model):
     OPCOES_STATUS = [
-        ('EM_ANDAMENTO', 'Em Andamento'),
-        ('FINALIZADA', 'Finalizada'),
+        ('EM_ANDAMENTO', 'EM ANDAMENTO'),
+        ('FINALIZADA', 'FINALIZADA'),
     ]
     OPCOES_ACIONAMENTO = [
-        ('CENTRAL_COMUNICACOES', 'Central de comunicações'),
-        ('DIRETAMENTE_GUARDA', 'Diretamente ao Guarda'),
-        ('DENUNCIA_ANONIMA', 'Denúncia anônima'),
-        ('DEPARANDO_FATO', 'Deparando com o fato'),
-        ('INICIATIVA', 'Iniciativa'),
+        ('CENTRAL_COMUNICACOES', 'CENTRAL DE COMUNICAÇÕES'),
+        ('DIRETAMENTE_GUARDA', 'DIRETAMENTE AO GUARDA'),
+        ('DENUNCIA_ANONIMA', 'DENÚNCIA ANÔNIMA'),
+        ('DEPARANDO_FATO', 'DEPARANDO COM O FATO'),
+        ('INICIATIVA', 'INICIATIVA'),
     ]
     OPCOES_BOLETIM = [
-        ('BOLETIM_OCORRENCIA', 'Boletim de Ocorrência'),
-        ('BOLETIM_INTERVENCAO', 'Boletim de Intervenção'),
+        ('BOLETIM_OCORRENCIA', 'BOLETIM DE OCORRÊNCIA'),
+        ('BOLETIM_INTERVENCAO', 'BOLETIM DE INTERVENÇÃO'),
     ]
 
     tipo_boletim = models.CharField(
@@ -350,11 +350,11 @@ class Boletim(models.Model):
 
 class BoletimVeiculo(models.Model):
     OPCOES_PROCEDIMENTO = [
-        ('APREENDIDO', 'Apreendido'),
-        ('RETIDO', 'Retido'),
-        ('REMOVIDO', 'Removido'),
-        ('LIBERADO_LOCAL', 'Liberado no Local'),
-        ('APENAS_ENVOLVIDO', 'Apenas envolvido'),
+        ('APREENDIDO', 'APREENDIDO'),
+        ('RETIDO', 'RETIDO'),
+        ('REMOVIDO', 'REMOVIDO'),
+        ('LIBERADO_LOCAL', 'LIBERADO NO LOCAL'),
+        ('APENAS_ENVOLVIDO', 'APENAS ENVOLVIDO'),
     ]
     boletim = models.ForeignKey(
         'Boletim',
@@ -390,13 +390,13 @@ class BoletimVeiculo(models.Model):
 
 class BoletimEnvolvimento(models.Model):
     TIPOS_ENVOLVIMENTO = [
-        ('SOLICITANTE', 'Solicitante'),
-        ('VITIMA', 'Vítima'),
-        ('AUTOR', 'Autor'),
-        ('TESTEMUNHA', 'Testemunha'),
-        ('SOCORRIDO', 'Socorrido/Vítima'),
-        ('CONDUTOR', 'Condutor'),
-        ('OUTRO', 'Outro'),
+        ('SOLICITANTE', 'SOLICITANTE'),
+        ('VITIMA', 'VÍTIMA'),
+        ('AUTOR', 'AUTOR'),
+        ('TESTEMUNHA', 'TESTEMUNHA'),
+        ('SOCORRIDO', 'SOCORRIDO/VÍTIMA'),
+        ('CONDUTOR', 'CONDUTOR'),
+        ('OUTRO', 'OUTRO'),
     ]
 
     boletim = models.ForeignKey(

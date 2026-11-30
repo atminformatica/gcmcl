@@ -160,7 +160,7 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
             form.instance.status = 'FINALIZADA'
             messages.success(self.request, 'Boletim finalizado com sucesso!')
             super().form_valid(form)
-            return redirect('boletim_list', pk=self.object.pk)
+            return redirect('boletim_list')
 
         # Se clicou em "Salvar Rascunho"
         form.instance.status = 'EM_ANDAMENTO'
@@ -487,11 +487,15 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             'envolvimentos__envolvido',
             'veiculos_associados__veiculo',
             'guarnicao',
+            'relatorgcm',
+            'coordenar_turno',
         )
         bulletin = get_object_or_404(queryset, pk=pk)
 
         envolvimentos = bulletin.envolvimentos.all()
         veiculos = bulletin.veiculos_associados.all()
+        relatorgcm = bulletin.relatorgcm
+        coordenar_turno = bulletin.coordenar_turno
 
         template_path = 'bulletin_pdf.html'
         #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
@@ -517,6 +521,8 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             'bulletin': bulletin,
             'envolvimentos': envolvimentos,
             'veiculos': veiculos,
+            'relatorgcm': relatorgcm,
+            'coordenar_turno': coordenar_turno,
             'array_envolvidosvazios': array_envolvidosvazios,
             'caminho_local_logo': caminhologolocal,
             'linhas_para_loop': linhas_para_loop,
