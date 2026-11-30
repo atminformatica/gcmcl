@@ -26,6 +26,19 @@
             border-collapse: collapse;
             margin-bottom: 0px;
         }
+        .table-colada {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0px;
+        }
+        .linha-historico {
+            border-left: 1px solid #000000;
+            border-right: 1px solid #000000;
+            padding: 2px 5px;
+            font-size: 9pt;
+            text-align: justify;
+            line-height: 1.35;
+        }
         th, td {
             border: 1px solid #000000;
             padding: 3px 4px;
@@ -66,7 +79,7 @@
 </head>
 <body>
     <!-- RODAPÉ FIXO EM TODAS AS PÁGINAS -->
-    {% comment %} <div id="footer_content">
+     {% comment %} <div id="footer_content">
         <table style="margin-bottom: 0;">
             <tr>
                 <td colspan="5" style="width: 42%; font-size: 8pt;">
@@ -87,7 +100,61 @@
                 </td>
             </tr>
         </table>
+    </div>  {% endcomment %}
+        <!-- RODAPÉ FIXO EM TODAS AS PÁGINAS -->
+    <!-- RODAPÉ FIXO EM TODAS AS PÁGINAS -->
+    {% comment %} <div id="footer_content">
+        <table style="margin-bottom: 0; border-top: 2px solid #000000;">
+            <tr>
+                <td colspan="5" style="width: 40%; font-size: 7.5pt; background-color: #f0f0f0; border: 1px solid #666666;">
+                    <span class="label">DESTINATÁRIO:</span><br>
+                    {{ bulletin.destinatario|default:"XXXX" }}
+                </td>
+                <td colspan="2" style="width: 17%; font-size: 7.5pt; background-color: #f0f0f0; border: 1px solid #666666;">
+                    <span class="label">Nº BOLETIM:</span><br>
+                    <b>{{ bulletin.numero_boletim|default:"XXXX" }}</b>
+                </td>
+                <td colspan="2" style="width: 13%; text-align: center; font-size: 7.5pt; background-color: #f0f0f0; border: 1px solid #666666;">
+                    <span class="label">FOLHA:</span><br>
+                    <b><pdf:pagenumber> / <pdf:pagecount></b>
+                </td>
+                <td colspan="3" style="width: 30%; text-align: center; font-size: 7pt; background-color: #f0f0f0; border: 1px solid #666666;">
+                    <br>___________________________<br>
+                    <span class="label" style="font-size: 6pt;">ASSINATURA DO RELATOR</span>
+                </td>
+            </tr>
+        </table>
     </div> {% endcomment %}
+    <!-- RODAPÉ COM VISUAL SUAVE (EFEITO MARCA D'ÁGUA) -->
+    <div id="footer_content">
+        <table style="margin-bottom: 0; border-top: 1px dashed #999999;">
+            <tr>
+                <td colspan="12" style="border: none; text-align: center; font-size: 6pt; color: #888888; padding: 1px 0 2px 0; letter-spacing: 1px;">
+                    GUARDA CIVIL MUNICIPAL DE CONSELHEIRO LAFAIETE • GCM DIGITAL
+                </td>
+            </tr>
+            <tr>
+                <td colspan="5" style="width: 40%; font-size: 7.5pt; color: #555555; border: 1px solid #cccccc;">
+                    <span class="label" style="color: #777777;">DESTINATÁRIO:</span><br>
+                    {{ bulletin.destinatario|default:"XXXX" }}
+                </td>
+                <td colspan="2" style="width: 17%; font-size: 7.5pt; color: #555555; border: 1px solid #cccccc;">
+                    <span class="label" style="color: #777777;">Nº BOLETIM:</span><br>
+                    <b>{{ bulletin.numero_boletim|default:"XXXX" }}</b>
+                </td>
+                <td colspan="2" style="width: 13%; text-align: center; font-size: 7.5pt; color: #555555; border: 1px solid #cccccc;">
+                    <span class="label" style="color: #777777;">FOLHA:</span><br>
+                    <b><pdf:pagenumber> / <pdf:pagecount></b>
+                </td>
+                <td colspan="3" style="width: 30%; text-align: center; font-size: 7pt; color: #555555; border: 1px solid #cccccc;">
+                    <br>___________________________<br>
+                    <span class="label" style="font-size: 6pt; color: #777777;">RUBRICA DO RELATOR</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+
 
     <!-- CABEÇALHO OFICIAL -->
     <table>
@@ -207,12 +274,15 @@
         </tr>
     </table>
 
-    <!-- SEÇÃO 3: ENVOLVIDOS (Todos os campos) -->
-    <table>
+    <!-- SEÇÃO 3: ENVOLVIDOS (Cada pessoa em mini-tabela colada para quebra fluida) -->
+    <table class="table-colada">
         <tr>
             <td colspan="12" class="section-title">3. ENVOLVIDOS</td>
         </tr>
-        {% for item in envolvimentos %}
+    </table>
+
+    {% for item in envolvimentos %}
+        <table class="table-colada">
             <tr>
                 <td colspan="12" class="sub-title">
                     ENVOLVIDO {{ forloop.counter }} — {{ item.get_tipo_envolvimento_display|upper }}
@@ -232,7 +302,7 @@
                     {{ item.envolvido.datanascimento|date:"d/m/Y"|default:"XXXX" }}
                 </td>
             </tr>
-                        <tr>
+            <tr>
                 <td colspan="2">
                     <span class="label">CPF:</span><br>
                     {{ item.envolvido.cpf|default:"XXXX" }}
@@ -282,7 +352,6 @@
                     {{ item.envolvido.email|default:"XXXX" }}
                 </td>
             </tr>
-
             <tr>
                 <td colspan="6">
                     <span class="label">ENDEREÇO / NÚMERO / COMPLEMENTO:</span><br>
@@ -292,11 +361,11 @@
                         XXXX
                     {% endif %}
                 </td>
-                <td colspan="3">
+                <td colspan="2">
                     <span class="label">BAIRRO:</span><br>
                     {{ item.envolvido.bairro|default:"XXXX" }}
                 </td>
-                <td colspan="3">
+                <td colspan="4">
                     <span class="label">CIDADE / UF / CEP:</span><br>
                     {% if item.envolvido.cidade %}
                         {{ item.envolvido.cidade }}{% if item.envolvido.uf %}/{{ item.envolvido.uf }}{% endif %}{% if item.envolvido.cep %} - {{ item.envolvido.cep }}{% endif %}
@@ -319,19 +388,26 @@
                     <b>{% if item.uso_algemas %}SIM{% else %}NÃO{% endif %}</b>
                 </td>
             </tr>
-        {% empty %}
+        </table>
+    {% empty %}
+        <table class="table-colada">
             <tr>
                 <td colspan="12">Nenhum envolvido registrado neste boletim.</td>
             </tr>
-        {% endfor %}
-    </table>
+        </table>
+    {% endfor %}
 
-    <!-- SEÇÃO 4: VEÍCULOS (Todos os campos) -->
-    <table>
+    <div style="height: 6px;"></div>
+
+    <!-- SEÇÃO 4: VEÍCULOS (Cada veículo em mini-tabela colada para quebra fluida) -->
+    <table class="table-colada">
         <tr>
             <td colspan="12" class="section-title">4. VEÍCULOS</td>
         </tr>
-        {% for item in veiculos %}
+    </table>
+
+    {% for item in veiculos %}
+        <table class="table-colada">
             <tr>
                 <td colspan="12" class="sub-title">
                     VEÍCULO {{ forloop.counter }} — PROCEDIMENTO: {{ item.get_procedimento_adotado_display|upper }}
@@ -375,17 +451,43 @@
                     {{ item.veiculo.observacoes|default:"XXXX" }}
                 </td>
             </tr>
-        {% empty %}
+        </table>
+    {% empty %}
+        <table class="table-colada">
             <tr>
                 <td colspan="12">Nenhum veículo registrado neste boletim.</td>
             </tr>
-        {% endfor %}
-    </table>
-    
-     <!-- SEÇÃO 5: GUARNIÇÃO / APOIO -->
-    <table>
+        </table>
+    {% endfor %}
+
+    <div style="height: 6px;"></div>
+
+    <!-- SEÇÃO 5: HISTÓRICO (Quebra linha por linha entre páginas sem deixar buraco branco) -->
+    <table class="table-colada">
         <tr>
-            <td colspan="12" class="section-title">5. GUARNIÇÃO / APOIO</td>
+            <td colspan="12" class="section-title">5. HISTÓRICO / RELATO DA OCORRÊNCIA</td>
+        </tr>
+    </table>
+
+    {% if linhas_historico %}
+        {% for linha in linhas_historico %}
+            <div class="linha-historico {% if forloop.first %}pt-1{% endif %}">
+                {% if linha %}{{ linha }}{% else %}&nbsp;{% endif %}
+            </div>
+        {% endfor %}
+        <div style="border-top: 1px solid #000000; height: 5px;"></div>
+    {% else %}
+        <table>
+            <tr>
+                <td colspan="12">XXXX</td>
+            </tr>
+        </table>
+    {% endif %}
+
+    <!-- SEÇÃO 6: GUARNIÇÃO / APOIO (Cada GCM em mini-tabela colada) -->
+    <table class="table-colada">
+        <tr>
+            <td colspan="12" class="section-title">6. GUARNIÇÃO / APOIO</td>
         </tr>
         {% if bulletin.guarnicao.all %}
             <tr>
@@ -393,36 +495,27 @@
                 <td colspan="6" class="sub-title"><span class="label">NOME COMPLETO</span></td>
                 <td colspan="2" class="sub-title"><span class="label">MATRÍCULA</span></td>
             </tr>
-            {% for gcm in bulletin.guarnicao.all %}
-                <tr>
-                    <td colspan="4"><b>{{ gcm.nome_guerra|default:"XXXX" }}</b></td>
-                    <td colspan="6">{{ gcm.nome|default:"XXXX" }}</td>
-                    <td colspan="2">{{ gcm.matricula|default:"XXXX" }}</td>
-                </tr>
-            {% endfor %}
-        {% else %}
-            <tr>
-                <td colspan="12">Nenhum GCM de apoio registrado neste boletim.</td>
-            </tr>
         {% endif %}
     </table>
 
-    <!-- SEÇÕES 6 historico -->
-    <table>
-        <tr>
-            <td colspan="12" class="section-title">6. HISTÓRICO / RELATO DA OCORRÊNCIA</td>
-        </tr>
-        <tr>
-            <td colspan="12" style="min-height: 110px; text-align: justify; line-height: 1.35;">
-                {% if bulletin.historico %}
-                    {{ bulletin.historico|linebreaksbr }}
-                {% else %}
-                    XXXX
-                {% endif %}
-            </td>
-        </tr>
-        
-    </table>
+    {% for gcm in bulletin.guarnicao.all %}
+        <table class="table-colada">
+            <tr>
+                <td colspan="4"><b>{{ gcm.nome_guerra|default:"XXXX" }}</b></td>
+                <td colspan="6">{{ gcm.nome|default:"XXXX" }}</td>
+                <td colspan="2">{{ gcm.matricula|default:"XXXX" }}</td>
+            </tr>
+        </table>
+    {% empty %}
+        <table class="table-colada">
+            <tr>
+                <td colspan="12">Nenhum GCM de apoio registrado neste boletim.</td>
+            </tr>
+        </table>
+    {% endfor %}
+
+    <div style="height: 6px;"></div>
+
 
     <!-- SEÇÃO 77777: 7. RELATOR, COORDENAÇÃO E RECEBIMENTO -->
     <table>
