@@ -8,6 +8,7 @@
 <div class="{{ cols }} mb-4 position-relative">
     <div class="form-floating">
         <select 
+            oninput="this.value = this.value.toUpperCase()"
             id="{{ field.id_for_label }}" 
             name="{{ field.html_name }}" 
             class="text-uppercase form-select {% if field.errors %}is-invalid{% endif %}"

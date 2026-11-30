@@ -3,7 +3,7 @@
 <html lang="pt-br">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Boletim</title>
+    <title>{{ bulletin.get_tipo_boletim_display }} - {{ bulletin.numero_boletim|default:bulletin.pk }}</title>
     <style>
         @page {
             size: A4 portrait;
@@ -12,171 +12,416 @@
         body {
             font-family: sans-serif;
             font-size: 8pt;
+            color: #000000;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            
+            margin-bottom: 5px;
         }
         th, td {
-            border: 1px solid #000;
-            padding: 2px;
+            border: 1px solid #000000;
+            padding: 3px 4px;
             text-align: left;
             vertical-align: top;
-        }
-        td {           
-            padding-bottom: -3px;           
-        }
-        th {
-            background-color: #e0e0e0;
-            
         }
         .header-title {
             text-align: center;
             font-size: 10pt;
             font-weight: bold;
-            background-color: white;
-        }       
+            background-color: #ffffff;
+            vertical-align: middle;
+        }
         .section-title {
             background-color: #d0d0d0;
             font-weight: bold;
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            padding: 3px 5px;
         }
-       
+        .sub-title {
+            background-color: #eaeaea;
+            font-weight: bold;
+            font-size: 8pt;
+        }
+        .label {
+            font-size: 6.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #222222;
+        }
+        .valor {
+            font-size: 8pt;
+        }
+        .assinatura-box {
+            height: 28px;
+        }
     </style>
 </head>
 <body>
-    <table>
-        <thead>
-            <tr>
-                <td colspan="1" ><img src="{{caminho_local_logo}}"></td>
-                <th colspan="11" class="header-title"><br>{{bulletin.tipo_boletim}}<br>GUARDA CIVIL MUNICIPAL - CONSELHEIRO LAFAIETE <br></th>
-            </tr>
-            
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="12" class="section-title">1 - DO FATO</td>
-            </tr>
-            <tr>
-                <td colspan="3"><b>ACIONAMENTO:</b> <br> {{bulletin.acionamento}}</td>
-                <td colspan="3"><b>NÚMERO BOLETIM:</b> <br> {{bulletin.numero_boletim}}</td>
-                <td colspan="3"><b>NÚMERO REDS:</b> <br> {{bulletin.numero_reds}}</td>
-                <td colspan="3"><b>TIPIFICAÇAO:</b> <br> {{bulletin.tipificacao_ocorrencia}}</td>
-            </tr>
-            <tr>
-                <td colspan="5"><b>ENDEREÇO:</b><br>{{bulletin.endereco_dofato}}</td>
-                <td colspan="2"><b>NÚMERO:</b><br>{{bulletin.numero_dofato}}</td>
-                <td colspan="5"><b>BAIRRO:</b><br> {{bulletin.bairro_dofato}}</td>
-            </tr>
-            <tr>
-                <td colspan="3"><b>ÓRGÃO:</b> <br>{{bulletin.orgao}}</td>
-                <td colspan="3"><b>SEÇÃO:</b> <br>{{bulletin.setor}}</td>
-                <td colspan="3"><b>DATA/HORA INÍCIO:</b> <br>{{bulletin.data_hora_inicio|date:'d/m/Y H:i'}}</td>
-                <td colspan="3"><b>DATA/HORA TÉRMINO:</b> <br>{{bulletin.data_hora_final|date:'d/m/Y H:i'}}</td>
-            </tr>
-            <tr>
-                <td colspan="12"><b>DESTINATÁRIO:</b><br> {{bulletin.destinatario}}</td>
-            </tr>
-            <tr>
-                <td colspan="12" class="section-title">2 - ENVOLVIDOS</td>
-            </tr>
-            {% comment %} obs: aqui envolvimentos é uma queryset de envolvimentos e nao um formset {% endcomment %}
-            {% comment %} {% for envolvimento in envolvimentos %}
-                <tr>
-                    <td colspan="12" class="section-title">Envolvido {{forloop.counter}}</td>
-                </tr>
-                <tr>
-                    <td colspan="6"><b>NOME:</b><br>{{envolvimento.envolvido.nome}}</td>
-                    <td colspan="3"><b>NATURALIDADE:</b><br>{{envolvimento.envolvido.naturalidade}}</td>
-                    <td colspan="3"><b>DATA DE NASCIMENTO:</b><br>{{envolvimento.envolvido.datanascimento|date:'d/m/Y'}}</td>
-                </tr>
-                <tr>
-                    <td colspan="5"><b>ENDEREÇO:</b><br>{{envolvimento.envolvido.endereco}}</td>
-                    <td colspan="2"><b>NÚMERO:</b><br>{{envolvimento.envolvido.numero}}</td>
-                    <td colspan="5"><b>BAIRRO:</b><br>{{envolvimento.envolvido.bairro}}</td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>CIDADE:</b> <br>{{envolvimento.envolvido.cidade}}</td>
-                    <td colspan="2"><b>UF:</b> <br> {{envolvimento.envolvido.uf}}</td>
-                    <td colspan="3"><b>CEP:</b> <br>{{envolvimento.envolvido.cep}}</td>
-                    <td colspan="3"><b>TELEFONE:</b> <br> {{envolvimento.envolvido.telefone}}</td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>ESTADO CIVIL:</b> <br> {{envolvimento.envolvido.estadocivil}}</td>
-                    <td colspan="2"><b>CPF:</b> <br>{{envolvimento.envolvido.cpf}}</td>
-                    <td colspan="3"><b>IDENTIDADE:</b> <br>{{envolvimento.envolvido.identidade}}</td>
-                    <td colspan="3"><b>PROFISSÃO:</b> <br>{{envolvimento.envolvido.profissao}}</td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>EMAIL:</b><br> {{envolvimento.envolvido.email}}</td>
-                    <td colspan="4"><b>TIPO ENVOLVIMENTO:</b><br>{{envolvimento.tipo_envolvimento}}</td>
-                    <td colspan="4"><b>ESCOLARIDADE:</b><br>{{envolvimento.envolvido.escolaridade}}</td>
-                </tr>
-            {% endfor %} {% endcomment %}
-            
-            {% comment %} envolvidos vazios apenas pra completar pagina {% endcomment %}
-            {% comment %} {% for x in array_envolvidosvazios %}
-                <tr>
-                    <td colspan="12" class="section-title">Envolvido {{x}}</td>
-                </tr>
-                <tr>
-                    <td colspan="6"><b>NOME:</b><br></td>
-                    <td colspan="3"><b>NATURALIDADE:</b><br></td>
-                    <td colspan="3"><b>DATA DE NASCIMENTO:</b><br></td>
-                </tr>
-                <tr>
-                    <td colspan="5"><b>ENDEREÇO:</b><br></td>
-                    <td colspan="2"><b>NÚMERO:</b><br></td>
-                    <td colspan="5"><b>BAIRRO:</b><br></td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>CIDADE:</b> <br></td>
-                    <td colspan="2"><b>UF:</b> <br></td>
-                    <td colspan="3"><b>CEP:</b> <br></td>
-                    <td colspan="3"><b>TELEFONE:</b> <br></td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>ESTADO CIVIL:</b> <br></td>
-                    <td colspan="2"><b>CPF:</b> <br></td>
-                    <td colspan="3"><b>IDENTIDADE:</b> <br></td>
-                    <td colspan="3"><b>PROFISSÃO:</b> <br></td>
-                </tr>
-                <tr>
-                    <td colspan="4"><b>EMAIL:</b><br></td>
-                    <td colspan="4"><b>TIPO ENVOLVIMENTO:</b><br></td>
-                    <td colspan="4"><b>ESCOLARIDADE:</b><br></td>
-                </tr>
-            {% endfor %} {% endcomment %}
 
-            
+    <!-- CABEÇALHO OFICIAL -->
+    <table>
+        <tr>
+            <td colspan="2" style="width: 15%; text-align: center; vertical-align: middle;">
+                {% if caminho_local_logo %}
+                    <img src="{{ caminho_local_logo }}" style="width: 55px; height: auto;">
+                {% endif %}
+            </td>
+            <td colspan="10" class="header-title">
+                PREFEITURA MUNICIPAL DE CONSELHEIRO LAFAIETE<br>
+                GUARDA CIVIL MUNICIPAL<br>
+                <span style="font-size: 11pt;">{{ bulletin.get_tipo_boletim_display|upper }}</span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- SEÇÃO 1: IDENTIFICAÇÃO E CONTROLE -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">1. IDENTIFICAÇÃO E CONTROLE</td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <span class="label">TIPO DE BOLETIM:</span><br>
+                <span class="valor">{{ bulletin.get_tipo_boletim_display }}</span>
+            </td>
+            <td colspan="3">
+                <span class="label">Nº BOLETIM (CICON):</span><br>
+                <span class="valor"><b>{{ bulletin.numero_boletim|default:"--" }}</b></span>
+            </td>
+            <td colspan="3">
+                <span class="label">Nº REDS:</span><br>
+                <span class="valor">{{ bulletin.numero_reds|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">DATA EMISSÃO:</span><br>
+                <span class="valor">{{ bulletin.data_emissao|date:"d/m/Y"|default:"--" }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="12">
+                <span class="label">DESTINATÁRIO:</span><br>
+                <span class="valor">{{ bulletin.destinatario|default:"--" }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="12">
+                <span class="label">TIPIFICAÇÃO DA OCORRÊNCIA:</span><br>
+                <span class="valor"><b>{{ bulletin.tipificacao_ocorrencia|default:"--" }}</b></span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- SEÇÃO 2: ACIONAMENTO E LOCAL DO FATO -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">2. ACIONAMENTO E LOCAL DO FATO</td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <span class="label">FORMA DE ACIONAMENTO:</span><br>
+                <span class="valor">{{ bulletin.get_acionamento_display|default:"--" }}</span>
+            </td>
+            <td colspan="4">
+                <span class="label">DESCRIÇÃO DA NATUREZA:</span><br>
+                <span class="valor">{{ bulletin.descricao_natureza|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">ÓRGÃO:</span><br>
+                <span class="valor">{{ bulletin.orgao|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">SETOR:</span><br>
+                <span class="valor">{{ bulletin.setor|default:"--" }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <span class="label">DATA/HORA ACIONAMENTO:</span><br>
+                <span class="valor">{{ bulletin.data_hora_acionamento|date:"d/m/Y H:i"|default:"--" }}</span>
+            </td>
+            <td colspan="4">
+                <span class="label">DATA/HORA INÍCIO:</span><br>
+                <span class="valor">{{ bulletin.data_hora_inicio|date:"d/m/Y H:i"|default:"--" }}</span>
+            </td>
+            <td colspan="4">
+                <span class="label">DATA/HORA FINAL:</span><br>
+                <span class="valor">{{ bulletin.data_hora_final|date:"d/m/Y H:i"|default:"--" }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6">
+                <span class="label">ENDEREÇO DO FATO:</span><br>
+                <span class="valor">{{ bulletin.endereco_dofato|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">NÚMERO:</span><br>
+                <span class="valor">{{ bulletin.numero_dofato|default:"--" }}</span>
+            </td>
+            <td colspan="4">
+                <span class="label">COMPLEMENTO:</span><br>
+                <span class="valor">{{ bulletin.complemento|default:"--" }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="5">
+                <span class="label">BAIRRO:</span><br>
+                <span class="valor">{{ bulletin.bairro_dofato|default:"--" }}</span>
+            </td>
+            <td colspan="5">
+                <span class="label">CIDADE:</span><br>
+                <span class="valor">{{ bulletin.cidade_dofato|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">UF:</span><br>
+                <span class="valor">{{ bulletin.uf_dofato|default:"--" }}</span>
+            </td>
+        </tr>
+    </table>
+    <!-- SEÇÃO 3: ENVOLVIDOS -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">3. ENVOLVIDOS</td>
+        </tr>
+        {% for item in envolvimentos %}
             <tr>
-                <td colspan="12" class="section-title">3 - HISTÓRICO</td>
-            </tr>
-            <tr>
-                <td colspan="12"><b>HISTÓRICO:</b><br> 
-                    {{bulletin.historico|linebreaksbr}}  
-                    {% for i in linhas_para_loop %}
-                        <br>
-                    {% endfor %}
+                <td colspan="12" class="sub-title">
+                    ENVOLVIDO {{ forloop.counter }} — {{ item.get_tipo_envolvimento_display|upper }}
                 </td>
             </tr>
             <tr>
-                <td colspan="12" class="section-title">4 - RELATOR</td>
+                <td colspan="6">
+                    <span class="label">NOME COMPLETO:</span><br>
+                    <span class="valor"><b>{{ item.envolvido.nome }}</b></span>
+                </td>
+                <td colspan="3">
+                    <span class="label">CPF:</span><br>
+                    <span class="valor">{{ item.envolvido.cpf|default:"--" }}</span>
+                </td>
+                <td colspan="3">
+                    <span class="label">DATA DE NASCIMENTO:</span><br>
+                    <span class="valor">{{ item.envolvido.datanascimento|date:"d/m/Y"|default:"--" }}</span>
+                </td>
             </tr>
             <tr>
-                <td colspan="5"><b>NOME:</b><br> {{bulletin.relatorgcm.nome}}</td>
-                <td colspan="3"><b>DOCUMENTO:</b><br> {{bulletin.relator_documento}}</td>                
-                <td colspan="4"><b>RÚBRICA:</b><br> </td>
+                <td colspan="4">
+                    <span class="label">IDENTIDADE (RG) / ÓRGÃO EXP.:</span><br>
+                    <span class="valor">{{ item.envolvido.identidade|default:"--" }} {{ item.envolvido.orgao_expedidor }}</span>
+                </td>
+                <td colspan="4">
+                    <span class="label">SEXO:</span><br>
+                    <span class="valor">{{ item.envolvido.get_sexo_display|default:"--" }}</span>
+                </td>
+                <td colspan="4">
+                    <span class="label">TELEFONE:</span><br>
+                    <span class="valor">{{ item.envolvido.telefone|default:"--" }}</span>
+                </td>
             </tr>
             <tr>
-                <td colspan="12" class="section-title">5 - RECIBO DA AUTORIDADE A QUE SE DESTINA / RESPONSÁVEL REPRESENTANTE</td>
+                <td colspan="6">
+                    <span class="label">FILIAÇÃO (MÃE):</span><br>
+                    <span class="valor">{{ item.envolvido.mae|default:"--" }}</span>
+                </td>
+                <td colspan="6">
+                    <span class="label">FILIAÇÃO (PAI):</span><br>
+                    <span class="valor">{{ item.envolvido.pai|default:"--" }}</span>
+                </td>
             </tr>
             <tr>
-                <td colspan="5"><b>NOME:</b><br>{{bulletin.autoridadenome}}</td>
-                <td colspan="3"><b>DOCUMENTO:</b><br> {{bulletin.autoridadedocumento}}</td>
-                <td colspan="4"><b>RÚBRICA:</b><br> </td>
+                <td colspan="6">
+                    <span class="label">ENDEREÇO:</span><br>
+                    <span class="valor">{{ item.envolvido.endereco|default:"--" }}{% if item.envolvido.numero %}, {{ item.envolvido.numero }}{% endif %}{% if item.envolvido.complemento %} ({{ item.envolvido.complemento }}){% endif %}</span>
+                </td>
+                <td colspan="3">
+                    <span class="label">BAIRRO:</span><br>
+                    <span class="valor">{{ item.envolvido.bairro|default:"--" }}</span>
+                </td>
+                <td colspan="3">
+                    <span class="label">CIDADE / UF / CEP:</span><br>
+                    <span class="valor">{{ item.envolvido.cidade|default:"--" }}{% if item.envolvido.uf %}/{{ item.envolvido.uf }}{% endif %}{% if item.envolvido.cep %} - {{ item.envolvido.cep }}{% endif %}</span>
+                </td>
             </tr>
-        </tbody>
+            <tr>
+                <td colspan="4">
+                    <span class="label">CONDUZIDO À DELEGACIA:</span>
+                    <span class="valor"><b>{% if item.conduzido_delegacia %}SIM{% else %}NÃO{% endif %}</b></span>
+                </td>
+                <td colspan="4">
+                    <span class="label">RESISTÊNCIA À ABORDAGEM:</span>
+                    <span class="valor"><b>{% if item.resistencia_abordagem %}SIM{% else %}NÃO{% endif %}</b></span>
+                </td>
+                <td colspan="4">
+                    <span class="label">USO DE ALGEMAS:</span>
+                    <span class="valor"><b>{% if item.uso_algemas %}SIM{% else %}NÃO{% endif %}</b></span>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="12" class="valor">Nenhum envolvido registrado neste boletim.</td>
+            </tr>
+        {% endfor %}
     </table>
+
+    <!-- SEÇÃO 4: VEÍCULOS -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">4. VEÍCULOS</td>
+        </tr>
+        {% for item in veiculos %}
+            <tr>
+                <td colspan="12" class="sub-title">
+                    VEÍCULO {{ forloop.counter }} — PROCEDIMENTO: {{ item.get_procedimento_adotado_display|upper }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    <span class="label">PLACA / UF:</span><br>
+                    <span class="valor"><b>{{ item.veiculo.placa|default:"SEM PLACA" }}{% if item.veiculo.uf %} / {{ item.veiculo.uf }}{% endif %}</b></span>
+                </td>
+                <td colspan="5">
+                    <span class="label">MARCA / MODELO:</span><br>
+                    <span class="valor">{{ item.veiculo.marca_modelo|default:"--" }}</span>
+                </td>
+                <td colspan="4">
+                    <span class="label">COR / CATEGORIA:</span><br>
+                    <span class="valor">{{ item.veiculo.cor|default:"--" }} / {{ item.veiculo.get_categoria_display|default:"--" }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    <span class="label">ANO FAB. / MOD.:</span><br>
+                    <span class="valor">{{ item.veiculo.ano_fabricacao|default:"--" }} / {{ item.veiculo.ano_modelo|default:"--" }}</span>
+                </td>
+                <td colspan="5">
+                    <span class="label">CHASSI:</span><br>
+                    <span class="valor">{{ item.veiculo.chassi|default:"--" }}</span>
+                </td>
+                <td colspan="4">
+                    <span class="label">Nº DO MOTOR:</span><br>
+                    <span class="valor">{{ item.veiculo.numero_motor|default:"--" }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <span class="label">AVARIAS VISÍVEIS:</span><br>
+                    <span class="valor">{{ item.veiculo.avarias|default:"--" }}</span>
+                </td>
+                <td colspan="6">
+                    <span class="label">OBSERVAÇÕES:</span><br>
+                    <span class="valor">{{ item.veiculo.observacoes|default:"--" }}</span>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="12" class="valor">Nenhum veículo registrado neste boletim.</td>
+            </tr>
+        {% endfor %}
+    </table>
+    <!-- SEÇÃO 5: HISTÓRICO / RELATO DA OCORRÊNCIA -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">5. HISTÓRICO / RELATO DA OCORRÊNCIA</td>
+        </tr>
+        <tr>
+            <td colspan="12" style="min-height: 120px; text-align: justify; line-height: 1.35;">
+                <span class="valor">
+                    {% if bulletin.historico %}
+                        {{ bulletin.historico|linebreaksbr }}
+                    {% else %}
+                        Sem histórico registrado.
+                    {% endif %}
+                </span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- SEÇÃO 6: GUARNIÇÃO / APOIO -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">6. GUARNIÇÃO / APOIO</td>
+        </tr>
+        {% if bulletin.guarnicao.all %}
+            <tr>
+                <th colspan="4" class="sub-title"><span class="label">NOME DE GUERRA</span></th>
+                <th colspan="6" class="sub-title"><span class="label">NOME COMPLETO</span></th>
+                <th colspan="2" class="sub-title"><span class="label">MATRÍCULA</span></th>
+            </tr>
+            {% for gcm in bulletin.guarnicao.all %}
+                <tr>
+                    <td colspan="4"><span class="valor"><b>{{ gcm.nome_guerra }}</b></span></td>
+                    <td colspan="6"><span class="valor">{{ gcm.nome }}</span></td>
+                    <td colspan="2"><span class="valor">{{ gcm.matricula }}</span></td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="12" class="valor">Nenhum GCM de apoio registrado neste boletim.</td>
+            </tr>
+        {% endif %}
+    </table>
+
+    <!-- SEÇÃO 7: RELATOR, COORDENAÇÃO E RECEBIMENTO -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">7. RELATOR, COORDENAÇÃO E RECEBIMENTO</td>
+        </tr>
+        <!-- Dados e Assinatura do Relator -->
+        <tr>
+            <td colspan="5">
+                <span class="label">GCM RELATOR:</span><br>
+                <span class="valor"><b>{{ bulletin.relatorgcm.nome|default:"--" }}</b> ({{ bulletin.relatorgcm.nome_guerra|default:"--" }})</span>
+            </td>
+            <td colspan="3">
+                <span class="label">CARGO / MATRÍCULA:</span><br>
+                <span class="valor">{{ bulletin.relator_ocupacao_atual|default:"--" }} • {{ bulletin.relator_documento|default:"--" }}</span>
+            </td>
+            <td colspan="4" class="assinatura-box">
+                <span class="label">ASSINATURA DO RELATOR:</span><br>
+            </td>
+        </tr>
+
+        <!-- Dados e Assinatura do Coordenador do Turno -->
+        <tr>
+            <td colspan="8">
+                <span class="label">COORDENADOR DO TURNO:</span><br>
+                <span class="valor">
+                    {% if bulletin.coordenar_turno %}
+                        <b>{{ bulletin.coordenar_turno.nome }}</b> ({{ bulletin.coordenar_turno.nome_guerra }} • Mat: {{ bulletin.coordenar_turno.matricula }})
+                    {% else %}
+                        --
+                    {% endif %}
+                </span>
+            </td>
+            <td colspan="4" class="assinatura-box">
+                <span class="label">VISTO / ASSINATURA DO COORDENADOR:</span><br>
+            </td>
+        </tr>
+
+        <!-- Recibo da Autoridade Recebedora -->
+        <tr>
+            <td colspan="12" class="sub-title">
+                RECIBO DA AUTORIDADE RECEBEDORA / DESTINATÁRIO
+            </td>
+        </tr>
+        <tr>
+            <td colspan="5">
+                <span class="label">NOME DA AUTORIDADE / RESPONSÁVEL:</span><br>
+                <span class="valor">{{ bulletin.autoridadenome|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">DOCUMENTO:</span><br>
+                <span class="valor">{{ bulletin.autoridadedocumento|default:"--" }}</span>
+            </td>
+            <td colspan="2">
+                <span class="label">DATA RECEBIMENTO:</span><br>
+                <span class="valor">{{ bulletin.data_recebimento_autoridade|date:"d/m/Y"|default:"--" }}</span>
+            </td>
+            <td colspan="3" class="assinatura-box">
+                <span class="label">ASSINATURA / CARIMBO:</span><br>
+            </td>
+        </tr>
+    </table>
+
 </body>
 </html>

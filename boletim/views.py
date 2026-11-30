@@ -486,6 +486,7 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         queryset = Boletim.objects.prefetch_related(
             'envolvimentos__envolvido',
             'veiculos_associados__veiculo',
+            'guarnicao',
         )
         bulletin = get_object_or_404(queryset, pk=pk)
 
