@@ -24,7 +24,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 5px;
+            margin-bottom: 0px;
         }
         th, td {
             border: 1px solid #000000;
@@ -65,9 +65,8 @@
     </style>
 </head>
 <body>
-
     <!-- RODAPÉ FIXO EM TODAS AS PÁGINAS -->
-    <div id="footer_content">
+    {% comment %} <div id="footer_content">
         <table style="margin-bottom: 0;">
             <tr>
                 <td colspan="5" style="width: 42%; font-size: 8pt;">
@@ -88,7 +87,7 @@
                 </td>
             </tr>
         </table>
-    </div>
+    </div> {% endcomment %}
 
     <!-- CABEÇALHO OFICIAL -->
     <table>
@@ -207,7 +206,7 @@
             </td>
         </tr>
     </table>
-    
+
     <!-- SEÇÃO 3: ENVOLVIDOS (Todos os campos) -->
     <table>
         <tr>
@@ -383,26 +382,10 @@
         {% endfor %}
     </table>
     
-    
-    <!-- SEÇÕES 5, 6 NA MESMA GRADE (Garante fonte 100% idêntica no xhtml2pdf) -->
+     <!-- SEÇÃO 5: GUARNIÇÃO / APOIO -->
     <table>
-        <!-- SEÇÃO 5: HISTÓRICO -->
         <tr>
-            <td colspan="12" class="section-title">5. HISTÓRICO / RELATO DA OCORRÊNCIA</td>
-        </tr>
-        <tr>
-            <td colspan="12" style="min-height: 110px; text-align: justify; line-height: 1.35;">
-                {% if bulletin.historico %}
-                    {{ bulletin.historico|linebreaksbr }}
-                {% else %}
-                    XXXX
-                {% endif %}
-            </td>
-        </tr>
-
-        <!-- SEÇÃO 6: GUARNIÇÃO / APOIO -->
-        <tr>
-            <td colspan="12" class="section-title">6. GUARNIÇÃO / APOIO</td>
+            <td colspan="12" class="section-title">5. GUARNIÇÃO / APOIO</td>
         </tr>
         {% if bulletin.guarnicao.all %}
             <tr>
@@ -422,11 +405,26 @@
                 <td colspan="12">Nenhum GCM de apoio registrado neste boletim.</td>
             </tr>
         {% endif %}
+    </table>
 
+    <!-- SEÇÕES 6 historico -->
+    <table>
+        <tr>
+            <td colspan="12" class="section-title">6. HISTÓRICO / RELATO DA OCORRÊNCIA</td>
+        </tr>
+        <tr>
+            <td colspan="12" style="min-height: 110px; text-align: justify; line-height: 1.35;">
+                {% if bulletin.historico %}
+                    {{ bulletin.historico|linebreaksbr }}
+                {% else %}
+                    XXXX
+                {% endif %}
+            </td>
+        </tr>
         
     </table>
 
-    <!-- SEÇÃO 77777:  -->
+    <!-- SEÇÃO 77777: 7. RELATOR, COORDENAÇÃO E RECEBIMENTO -->
     <table>
         <tr>
             <td colspan="12" class="section-title">7. RELATOR, COORDENAÇÃO E RECEBIMENTO</td>
@@ -474,6 +472,5 @@
         </tr>
         
     </table>
-
 </body>
 </html>

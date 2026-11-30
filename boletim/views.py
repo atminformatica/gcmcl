@@ -496,7 +496,7 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         veiculos = bulletin.veiculos_associados.all()
         relatorgcm = bulletin.relatorgcm
         coordenar_turno = bulletin.coordenar_turno
-
+        linhas_historico = bulletin.historico.splitlines() if bulletin.historico else []
         template_path = 'bulletin_pdf.html'
         #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
         caminhologolocal = finders.find('images/brasao.png')
@@ -517,6 +517,8 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             total_linhas_historico = 0
         linhas_para_loop = range(1,  56-total_linhas_historico)
 
+	    
+        
         context = {
             'bulletin': bulletin,
             'envolvimentos': envolvimentos,
@@ -526,6 +528,7 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             'array_envolvidosvazios': array_envolvidosvazios,
             'caminho_local_logo': caminhologolocal,
             'linhas_para_loop': linhas_para_loop,
+            'linhas_historico': linhas_historico,
         }
 
         template = get_template(template_path)
