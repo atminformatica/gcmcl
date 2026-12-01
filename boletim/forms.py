@@ -86,6 +86,11 @@ class EnvolvidoForm(forms.ModelForm):
             'bairro',
             'cidade',
             'uf',
+            'naturalidade',
+            'estadocivil',
+            'ocupacao_atual',
+            'email',
+            'escolaridade',
         ]
         widgets = {
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome completo'}),
@@ -104,7 +109,13 @@ class EnvolvidoForm(forms.ModelForm):
             'bairro': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Bairro'}),
             'cidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cidade'}),
             'uf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'MG', 'maxlength': '2'}),
+            'naturalidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Naturalidade', 'maxlength': '100'}),
+            'estadocivil': forms.Select(attrs={'class': 'form-select'}),
+            'ocupacao_atual': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ocupação atual', 'maxlength': '100'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control','placeholder': 'exemplo@email.com',}),
+            'escolaridade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Escolaridade', 'maxlength': '50'}),
         }
+    
     '''validacao se tem 11 digitos o cpf'''
     def clean_cpf(self):
         cpf = self.cleaned_data.get('cpf')

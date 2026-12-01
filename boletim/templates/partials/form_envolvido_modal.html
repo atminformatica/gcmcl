@@ -80,10 +80,20 @@
                         <c-_campo_input :field="form_envolvido.nome" cols="col-12 col-md-6" label="Nome" maxlength="150"/>
                         <c-_campo_input :field="form_envolvido.cpf" cols="col-12 col-md-3" label="CPF" maxlength="14"/>
                         <c-_campo_input :field="form_envolvido.datanascimento" cols="col-12 col-md-3" type="date" label="Nascimento" maxlength="14"/>
+                        
                         <c-_campo_input :field="form_envolvido.identidade" cols="col-12 col-md-3" label="Identidade" maxlength="20"/>
                         <c-_campo_input :field="form_envolvido.orgao_expedidor" cols="col-12 col-md-3" label="Órgão Exp." maxlength="15"/>
                         <c-_campo_select :field="form_envolvido.sexo" cols="col-12 col-md-3" label="Sexo" empty_label="Selecione..."/>
                         <c-_campo_input :field="form_envolvido.telefone" cols="col-12 col-md-3" label="Telefone" maxlength="15"/>
+                        
+                        <c-_campo_input :field="form_envolvido.naturalidade" cols="col-12 col-md-4" label="Naturalidade" maxlength="100"/>
+                        <c-_campo_select :field="form_envolvido.estadocivil" cols="col-12 col-md-4" label="Estado Civil" empty_label="Selecione..."/>
+                        <c-_campo_input :field="form_envolvido.naturalidade" cols="col-12 col-md-4" label="Ocupação Atual" maxlength="100"/>
+                       
+                        <c-_campo_input :field="form_envolvido.email" cols="col-12 col-md-6" label="Email" type="email" maxlength="100"/>
+                        <c-_campo_input :field="form_envolvido.escolaridade" cols="col-12 col-md-6" label="Escolaridade" maxlength="100"/>
+                        
+                        
                         <c-_campo_input :field="form_envolvido.mae" cols="col-12 col-md-6" label="Mãe" maxlength="150"/>
                         <c-_campo_input :field="form_envolvido.pai" cols="col-12 col-md-6" label="Pai" maxlength="150"/>
 
