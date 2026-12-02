@@ -261,6 +261,7 @@ class BoletimForm(forms.ModelForm):
             'data_recebimento_autoridade': 'Data de Recebimento',
         }
 
+   
     def clean_numero_boletim(self):
         numero = self.cleaned_data.get('numero_boletim')
         if numero:
@@ -274,3 +275,4 @@ class BoletimForm(forms.ModelForm):
             reds_limpo = reds.strip().upper()
             return reds_limpo if reds_limpo else None
         return None
+

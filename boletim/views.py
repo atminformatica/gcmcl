@@ -98,6 +98,7 @@ class BoletimDetailView(LoginRequiredMixin, DetailView):
     model = models.Boletim
     template_name = 'boletim_detail.html'
     context_object_name = 'boletim'
+    permission_required = 'boletim.change_boletim'
 
     def get_queryset(self):
         return (
@@ -476,21 +477,104 @@ class BoletimVeiculoRemoverView(LoginRequiredMixin, View):
 
         return render(request, 'partials/lista_veiculos.html', {'object': boletim})
 
+# class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
+#     permission_required = 'boletim.view_boletim'
+
+#     def get(self, request, pk):
+#         #envolvimentos e veiculos_acossicaods sao os related_names nas tabelas
+#         #BoletimEnvolvimento e BoletimVeiculos
+#         queryset = Boletim.objects.prefetch_related(
+#             'envolvimentos__envolvido',
+#             'veiculos_associados__veiculo',
+#             'guarnicao',
+#             'relatorgcm',
+#             'coordenar_turno',
+#         )
+        
+#         bulletin = get_object_or_404(queryset, pk=pk)
+
+#         envolvimentos = bulletin.envolvimentos.all()
+#         veiculos = bulletin.veiculos_associados.all()
+#         relatorgcm = bulletin.relatorgcm
+#         coordenar_turno = bulletin.coordenar_turno
+#         linhas_historico = bulletin.historico.splitlines() if bulletin.historico else []
+#         template_path = 'bulletin_pdf.html'
+#         #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
+#         caminhologolocal = finders.find('images/brasao.png')
+#         # envolvimentos = bulletin.boletimenvolvimento_set.all()
+#         # print(bulletin.historico)
+        
+#         total_envolvimentos = envolvimentos.count()
+#         array_envolvidosvazios = []
+#         if total_envolvimentos < 5:
+#             for i in range(total_envolvimentos + 1, 6):
+#                 array_envolvidosvazios.append(i)
+
+#         conteudo_historico = bulletin.historico
+#         if conteudo_historico:
+#             # Conta o número de linhas
+#             total_linhas_historico = conteudo_historico.count('\n') + 1            
+#         else:
+#             total_linhas_historico = 0
+#         linhas_para_loop = range(1,  56-total_linhas_historico)
+
+	           
+#         context = {
+#             'bulletin': bulletin,
+#             'envolvimentos': envolvimentos,
+#             'veiculos': veiculos,
+#             'relatorgcm': relatorgcm,
+#             'coordenar_turno': coordenar_turno,
+#             'array_envolvidosvazios': array_envolvidosvazios,
+#             'caminho_local_logo': caminhologolocal,
+#             'linhas_para_loop': linhas_para_loop,
+#             'linhas_historico': linhas_historico,
+#         }
+
+#         template = get_template(template_path)
+#         html = template.render(context)
+
+#         # Cria um buffer de memória
+#         response = HttpResponse(content_type='application/pdf')
+#         response['Content-Disposition'] = 'inline; filename="boletim.pdf"'
+
+#         result = BytesIO()
+#         pdf = pisa.pisaDocument(BytesIO(html.encode('utf-8')), result)
+
+#         if not pdf.err:
+#             response.write(result.getvalue())
+#             return response
+#         else:
+#             return HttpResponse('Erro ao gerar PDF', status=500)
 
 class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
     permission_required = 'boletim.view_boletim'
 
-    def get(self, request, pk):
-        #envolvimentos e veiculos_acossicaods sao os related_names nas tabelas
-        #BoletimEnvolvimento e BoletimVeiculos
+    def get_queryset(self):
+        user = self.request.user
         queryset = Boletim.objects.prefetch_related(
             'envolvimentos__envolvido',
             'veiculos_associados__veiculo',
             'guarnicao',
+        ).select_related(
             'relatorgcm',
             'coordenar_turno',
         )
-        bulletin = get_object_or_404(queryset, pk=pk)
+
+        # Superusuários ou usuários com permissão de supervisão/comando veem todos
+        if user.is_superuser or user.has_perm('boletim.ver_todos_boletins'):
+            return queryset
+
+        # Verifica se o usuário logado possui perfil GCM vinculado
+        gcm_logado = getattr(user, 'gcm_profile', None)
+        if not gcm_logado:
+            return queryset.none()
+
+        # Permite apenas boletins em que o GCM logado é o Relator
+        return queryset.filter(relatorgcm=gcm_logado)
+
+    def get(self, request, pk):
+        bulletin = get_object_or_404(self.get_queryset(), pk=pk)
 
         envolvimentos = bulletin.envolvimentos.all()
         veiculos = bulletin.veiculos_associados.all()
@@ -498,11 +582,8 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         coordenar_turno = bulletin.coordenar_turno
         linhas_historico = bulletin.historico.splitlines() if bulletin.historico else []
         template_path = 'bulletin_pdf.html'
-        #caminhologolocal = caminho fisico da pasta static no servidor local pra usar no pdf usando xhtml2pdf
         caminhologolocal = finders.find('images/brasao.png')
-        # envolvimentos = bulletin.boletimenvolvimento_set.all()
-        print(bulletin.historico)
-        
+
         total_envolvimentos = envolvimentos.count()
         array_envolvidosvazios = []
         if total_envolvimentos < 5:
@@ -511,14 +592,11 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
 
         conteudo_historico = bulletin.historico
         if conteudo_historico:
-            # Conta o número de linhas
-            total_linhas_historico = conteudo_historico.count('\n') + 1            
+            total_linhas_historico = conteudo_historico.count('\n') + 1
         else:
             total_linhas_historico = 0
-        linhas_para_loop = range(1,  56-total_linhas_historico)
+        linhas_para_loop = range(1, 56 - total_linhas_historico)
 
-	    
-        
         context = {
             'bulletin': bulletin,
             'envolvimentos': envolvimentos,
@@ -534,7 +612,6 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         template = get_template(template_path)
         html = template.render(context)
 
-        # Cria um buffer de memória
         response = HttpResponse(content_type='application/pdf')
         response['Content-Disposition'] = 'inline; filename="boletim.pdf"'
 
@@ -546,4 +623,3 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             return response
         else:
             return HttpResponse('Erro ao gerar PDF', status=500)
-
