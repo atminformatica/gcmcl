@@ -11,7 +11,7 @@
             @frame footer_frame {
                 -pdf-frame-content: footer_content;
                 left: 1cm;
-                width: 19cm;
+                width: 21cm;
                 top: 27.5cm;
                 height: 1.6cm;
             }
@@ -32,12 +32,18 @@
             margin-bottom: 0px;
         }
         .linha-historico {
+            width: 200mm;
             border-left: 1px solid #000000;
             border-right: 1px solid #000000;
-            padding: 2px 5px;
+            padding: 2px 2px;
             font-size: 9pt;
             text-align: justify;
-            line-height: 1.35;
+            /*line-height: 1.35;*/
+            line-height: 12pt;
+            
+            /* Obrigatório no xhtml2pdf para não vazar da borda */
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         th, td {
             border: 1px solid #000000;
@@ -153,7 +159,6 @@
             </tr>
         </table>
     </div>
-
 
 
     <!-- CABEÇALHO OFICIAL -->
