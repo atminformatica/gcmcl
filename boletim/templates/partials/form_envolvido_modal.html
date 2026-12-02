@@ -99,7 +99,11 @@
 
                         <div class="col-12"><hr class="my-1"></div>
 
-                        <c-_campo_input :field="form_envolvido.cep" cols="col-4 col-md-2" label="CEP" maxlength="9"/>
+                        <c-_campo_input :field="form_envolvido.cep" cols="col-4 col-md-2" label="CEP" maxlength="9" 
+                                hx-get="{% url 'htmx_buscar_cep' %}"
+                                hx-trigger="keyup changed delay:400ms, blur"
+                                hx-swap="none"
+                        />
                         <c-_campo_input :field="form_envolvido.endereco" cols="col-12 col-md-6" label="Endereço" maxlength="150"/>    
                         <c-_campo_input :field="form_envolvido.numero" cols="col-12 col-md-2" label="Numero" maxlength="10"/>    
                         <c-_campo_input :field="form_envolvido.complemento" cols="col-12 col-md-2" label="Complemento" maxlength="60"/>    

@@ -24,6 +24,11 @@ from django.contrib.staticfiles import finders
 from io import BytesIO
 from django.template.loader import get_template
 
+#pesquisa cep precisa desas imports
+import json
+import ssl
+import urllib.request
+
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = models.Boletim
     template_name = 'boletim_list.html'
@@ -623,3 +628,54 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
             return response
         else:
             return HttpResponse('Erro ao gerar PDF', status=500)
+
+import json
+import subprocess
+from django.http import HttpResponse
+from django.shortcuts import render
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from .forms import EnvolvidoForm
+
+
+class BuscarCepHTMXView(LoginRequiredMixin, View):
+    """Consulta o ViaCEP via curl do sistema e retorna o bloco de endereço para o HTMX."""
+    def get(self, request, *args, **kwargs):
+        cep_bruto = request.GET.get('cep', '')
+        cep = ''.join(filter(str.isdigit, cep_bruto))
+
+        if len(cep) != 8:
+            return HttpResponse(status=204)
+
+        endereco = ''
+        bairro = ''
+        cidade = 'CONSELHEIRO LAFAIETE'
+        uf = 'MG'
+
+        try:
+            url = f'https://viacep.com.br/ws/{cep}/json/'
+            resultado = subprocess.check_output(
+                ['curl', '-s', '--max-time', '5', url],
+                text=True
+            )
+            dados = json.loads(resultado)
+
+            if not dados.get('erro'):
+                endereco = (dados.get('logradouro') or '').upper()
+                bairro = (dados.get('bairro') or '').upper()
+                cidade = (dados.get('localidade') or 'CONSELHEIRO LAFAIETE').upper()
+                uf = (dados.get('uf') or 'MG').upper()
+        except Exception as erro:
+            print(f'Erro ao consultar ViaCEP ({cep}): {erro}')
+            return HttpResponse(status=204)
+
+        form_envolvido = EnvolvidoForm(initial={
+            'endereco': endereco,
+            'bairro': bairro,
+            'cidade': cidade,
+            'uf': uf,
+        })
+
+        return render(request, 'partials/campos_endereco_oob.html', {
+            'form_envolvido': form_envolvido,
+        })

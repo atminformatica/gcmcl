@@ -24,4 +24,6 @@ urlpatterns = [
 
     path('boletim/<int:pk>/pdf/', views.BulletinPDFView.as_view(), name='bulletin_pdf'),
 
+    path('htmx/buscar-cep/', views.BuscarCepHTMXView.as_view(), name='htmx_buscar_cep'),
+
 ]

@@ -102,7 +102,7 @@ class EnvolvidoForm(forms.ModelForm):
             'telefone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '(31) 99999-9999'}),
             'mae': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome da mãe'}),
             'pai': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome do pai'}),
-            'cep': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '36400-000', 'maxlength': '9'}),
+            'cep': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'CEP', 'maxlength': '9'}),
             'endereco': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Rua / Avenida'}),
             'numero': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nº'}),
             'complemento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apto / Casa'}),
