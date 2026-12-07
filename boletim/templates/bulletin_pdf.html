@@ -294,15 +294,19 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="6">
+                <td colspan="5">
                     <span class="label">NOME COMPLETO:</span><br>
                     <b>{{ item.envolvido.nome|default:"XXXX" }}</b>
+                </td>
+                <td colspan="2">
+                    <span class="label">ALCUNHA:</span><br>
+                    <b>{{ item.envolvido.alcunha|default:"XXXX" }}</b>
                 </td>
                 <td colspan="3">
                     <span class="label">NATURALIDADE:</span><br>
                     {{ item.envolvido.naturalidade|default:"XXXX" }}
                 </td>
-                <td colspan="3">
+                <td colspan="2">
                     <span class="label">DATA DE NASCIMENTO:</span><br>
                     {{ item.envolvido.datanascimento|date:"d/m/Y"|default:"XXXX" }}
                 </td>

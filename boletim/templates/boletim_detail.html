@@ -170,13 +170,15 @@
                                             <strong class="text-body-emphasis">RG:</strong> {{ item.envolvido.identidade|default:"--" }} {{ item.envolvido.orgao_expedidor }}
                                         </div>
                                         Nascimento: {{ item.envolvido.datanascimento|date:"d/m/Y"|default:"--" }}
-
+                                        
+                                        {% if item.envolvido.alcunha %}
+                                            Alcunha: {{ item.envolvido.alcunha }}
+                                        {% endif %}
 
                                         Telefone: {{ item.envolvido.telefone|default:"--" }}
 
                                         {% if item.envolvido.mae %}
-
-                                        Mãe: {{ item.envolvido.mae }}
+                                            Mãe: {{ item.envolvido.mae }}
 
                                         {% endif %}
                                         {% if item.envolvido.endereco %}

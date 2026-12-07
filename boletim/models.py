@@ -1,4 +1,148 @@
 from django.db import models
+import os
+from io import BytesIO
+from PIL import Image
+from django.core.files.base import ContentFile
+from django.core.validators import FileExtensionValidator
+
+
+def comprimir_imagem(campo_imagem, max_largura=1600, qualidade=80):
+    """Redimensiona e comprime imagens para economizar espaço mantendo alta nitidez."""
+    if not campo_imagem:
+        return
+    try:
+        img = Image.open(campo_imagem)
+        if img.mode in ('RGBA', 'P', 'LA'):
+            img = img.convert('RGB')
+
+        if img.width > max_largura:
+            proporcao = max_largura / float(img.width)
+            nova_altura = int(float(img.height) * proporcao)
+            img = img.resize((max_largura, nova_altura), Image.Resampling.LANCZOS)
+
+        buffer = BytesIO()
+        img.save(buffer, format='JPEG', quality=qualidade, optimize=True)
+        nome_base = os.path.splitext(os.path.basename(campo_imagem.name))[0]
+        campo_imagem.save(f'{nome_base}.jpg', ContentFile(buffer.getvalue()), save=False)
+    except Exception:
+        pass
+
+
+def caminho_midia_boletim(instance, filename):
+    ext = os.path.splitext(filename)[1].lower()
+    return f'boletins/{instance.boletim.id}/midias/{instance.tipo.lower()}_{os.urandom(4).hex()}{ext}'
+
+
+def caminho_foto_envolvido(instance, filename):
+    return f'envolvidos/{instance.envolvido.id}/foto_{os.urandom(4).hex()}.jpg'
+
+
+class TermoAceiteMidia(models.Model):
+    gcm = models.OneToOneField(
+        'gcms.Gcm',
+        on_delete=models.CASCADE,
+        related_name='termo_midia',
+        verbose_name='GCM'
+    )
+    versao_termo = models.CharField(max_length=20, default='1.0', verbose_name='VERSÃO DO TERMO')
+    ip_aceite = models.GenericIPAddressField(blank=True, null=True, verbose_name='IP DO ACEITE')
+    aceito_em = models.DateTimeField(auto_now_add=True, verbose_name='DATA/HORA DO ACEITE')
+
+    class Meta:
+        verbose_name = 'Termo de Compromisso de Mídia'
+        verbose_name_plural = 'Termos de Compromisso de Mídia'
+
+    def __str__(self):
+        return f'{self.gcm} - Aceito em {self.aceito_em:%d/%m/%Y %H:%M}'
+
+
+class BoletimMidia(models.Model):
+    TIPO_CHOICES = [
+        ('IMAGEM', 'Imagem / Fotografia'),
+        ('VIDEO', 'Vídeo Curto'),
+    ]
+
+    boletim = models.ForeignKey(
+        'Boletim',
+        on_delete=models.CASCADE,
+        related_name='midias',
+        verbose_name='BOLETIM'
+    )
+    arquivo = models.FileField(
+        upload_to=caminho_midia_boletim,
+        validators=[FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov', 'webm'])],
+        verbose_name='ARQUIVO (FOTO OU VÍDEO)'
+    )
+    tipo = models.CharField(max_length=10, choices=TIPO_CHOICES, default='IMAGEM', verbose_name='TIPO')
+    descricao = models.CharField(max_length=150, blank=True, default='', verbose_name='DESCRIÇÃO DA EVIDÊNCIA')
+    enviado_por = models.ForeignKey(
+        'gcms.Gcm',
+        on_delete=models.PROTECT,
+        related_name='midias_boletim_enviadas',
+        verbose_name='ENVIADO POR'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='ENVIADO EM')
+
+    class Meta:
+        verbose_name = 'Mídia do Boletim'
+        verbose_name_plural = 'Mídias do Boletim'
+        ordering = ['created_at']
+
+    def save(self, *args, **kwargs):
+        if self.arquivo:
+            ext = os.path.splitext(self.arquivo.name)[1].lower()
+            if ext in ['.mp4', '.mov', '.webm']:
+                self.tipo = 'VIDEO'
+            else:
+                self.tipo = 'IMAGEM'
+                if not self.pk:  # Comprime apenas no primeiro upload
+                    comprimir_imagem(self.arquivo)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.get_tipo_display()} - Boletim #{self.boletim_id}'
+
+
+class EnvolvidoFoto(models.Model):
+    envolvido = models.ForeignKey(
+        'Envolvido',
+        on_delete=models.CASCADE,
+        related_name='fotos',
+        verbose_name='ENVOLVIDO'
+    )
+    boletim_origem = models.ForeignKey(
+        'Boletim',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='fotos_envolvidos_capturadas',
+        verbose_name='BOLETIM DE ORIGEM'
+    )
+    foto = models.ImageField(
+        upload_to=caminho_foto_envolvido,
+        verbose_name='FOTOGRAFIA DO ENVOLVIDO'
+    )
+    observacao = models.CharField(max_length=150, blank=True, default='', verbose_name='OBSERVAÇÃO (EX: ROSTO, TATUAGEM)')
+    enviado_por = models.ForeignKey(
+        'gcms.Gcm',
+        on_delete=models.PROTECT,
+        related_name='fotos_envolvidos_enviadas',
+        verbose_name='ENVIADO POR'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='REGISTRADO EM')
+
+    class Meta:
+        verbose_name = 'Foto do Envolvido'
+        verbose_name_plural = 'Fotos dos Envolvidos'
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        if self.foto and not self.pk:
+            comprimir_imagem(self.foto, max_largura=1200, qualidade=82)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'Foto de {self.envolvido.nome} ({self.created_at:%d/%m/%Y})'
 
 
 class Envolvido(models.Model):
@@ -16,6 +160,7 @@ class Envolvido(models.Model):
     ]
 
     nome = models.CharField(max_length=150, db_index=True, verbose_name='NOME')
+    alcunha = models.CharField(max_length=50, db_index=True, verbose_name='ALCUNHA',default='')
     sexo = models.CharField(
         max_length=10,
         choices=OPCOES_SEXO,

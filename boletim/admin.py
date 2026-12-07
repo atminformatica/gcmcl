@@ -76,13 +76,13 @@ class EnvolvidoAdmin(admin.ModelAdmin):
     }
 
     # Colunas exibidas na listagem principal
-    list_display = ('nome', 'cpf', 'identidade', 'telefone', 'cidade', 'uf')
+    list_display = ('nome', 'alcunha', 'cpf', 'identidade', 'telefone', 'cidade', 'uf')
     
     # Campos clicáveis que abrem o registro
     list_display_links = ('nome',)
     
     # Barra de pesquisa (busca por nome, CPF, identidade ou nome da mãe)
-    search_fields = ('nome', 'cpf', 'identidade', 'mae')
+    search_fields = ('nome', 'alcunha', 'cpf', 'identidade', 'mae')
     
     # Filtros na barra lateral direita
     list_filter = ('sexo', 'estadocivil', 'uf', 'cidade')
@@ -94,7 +94,7 @@ class EnvolvidoAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Identificação Pessoal', {
             'fields': (
-                ('nome', 'sexo'),
+                ('nome', 'alcunha', 'sexo'),
                 ('datanascimento', 'estadocivil'),
                 ('pai', 'mae'),
                 ('naturalidade', 'escolaridade', 'ocupacao_atual'),

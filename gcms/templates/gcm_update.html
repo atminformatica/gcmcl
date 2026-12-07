@@ -98,14 +98,14 @@
             <div class="card-body">                
                 <!-- Campo de Foto 3x4 (Exibe a foto atual salva, se existir) -->
                 <div class="row align-items-center g-3 mb-3">
-                    {% if form.instance.foto %}
+                    {% comment %} {% if form.instance.foto %}
                         <div class="col-auto">
                             <img src="{{ form.instance.foto.url }}" 
                                  alt="Foto 3x4 de {{ form.instance.nome_guerra }}" 
                                  class="rounded border shadow-sm object-fit-cover" 
                                  style="width: 90px; height: 120px;">
                         </div>
-                    {% endif %}
+                    {% endif %} {% endcomment %}
                     <div class="col">                        
                         {{ form.foto }}
                         <div class="form-text small">Formatos aceitos: JPG ou PNG. A foto será atualizada após salvar.</div>

@@ -71,6 +71,7 @@ class EnvolvidoForm(forms.ModelForm):
         model = Envolvido
         fields = [
             'nome',
+            'alcunha',
             'cpf',
             'identidade',
             'orgao_expedidor',
@@ -94,6 +95,7 @@ class EnvolvidoForm(forms.ModelForm):
         ]
         widgets = {
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome completo'}),
+            'alcunha': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Alcunha'}),
             'cpf': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '000.000.000-00', 'maxlength': '14'}),
             'identidade': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'RG'}),
             'orgao_expedidor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: SSP/MG'}),
