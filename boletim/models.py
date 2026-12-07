@@ -160,7 +160,7 @@ class Envolvido(models.Model):
     ]
 
     nome = models.CharField(max_length=150, db_index=True, verbose_name='NOME')
-    alcunha = models.CharField(max_length=50, db_index=True, verbose_name='ALCUNHA',default='')
+    alcunha = models.CharField(max_length=50, blank=True, db_index=True, verbose_name='ALCUNHA', default='')
     sexo = models.CharField(
         max_length=10,
         choices=OPCOES_SEXO,

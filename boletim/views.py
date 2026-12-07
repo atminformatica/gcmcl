@@ -1,36 +1,48 @@
-from django.urls import reverse_lazy, reverse
-from django.views.generic import ListView, DetailView, UpdateView, DeleteView
-from . import models, forms
-from .models import Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo
-from .forms import EnvolvidoForm, BoletimEnvolvimentoForm,  VeiculoForm, BoletimVeiculoForm
-from gcms.models import Gcm
-from django.http import HttpResponse
-from django.contrib.auth.models import User 
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db.models import Q
-from django.shortcuts import render, redirect, get_object_or_404
-
-from django.db import transaction
-from django.views import View
-
-
-from django.utils import timezone
-from django.contrib import messages
+from io import BytesIO
+import json
 
 from xhtml2pdf import pisa
-# usado pra pegar caminho da pasta static pra usar no pdf
-from django.shortcuts import render
-from django.contrib.staticfiles import finders
-from io import BytesIO
-from django.template.loader import get_template
 
-#pesquisa cep precisa desas imports
-import json
-import ssl
-import urllib.request
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.staticfiles import finders
+from django.db import transaction
+from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import get_template
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views import View
+from django.views.generic import DeleteView, DetailView, ListView, UpdateView
+
+from gcms.models import Gcm
+
+from .forms import (
+    BoletimEnvolvimentoForm,
+    BoletimForm,
+    BoletimMidiaForm,
+    BoletimVeiculoForm,
+    EnvolvidoForm,
+    EnvolvidoFotoForm,
+    VeiculoForm,
+)
+from .models import (
+    Boletim,
+    BoletimEnvolvimento,
+    BoletimMidia,
+    BoletimVeiculo,
+    Envolvido,
+    EnvolvidoFoto,
+    TermoAceiteMidia,
+    Veiculo,
+)
+
+# import ssl
+# import urllib.request
 
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    model = models.Boletim
+    model = Boletim
     template_name = 'boletim_list.html'
     context_object_name = 'boletins'
     paginate_by = 10
@@ -86,7 +98,7 @@ class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return queryset.distinct()
 
 class BoletimDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    model = models.Boletim
+    model = Boletim
     permission_required = 'boletim.delete_boletim'
     success_url = reverse_lazy('boletim_list')
 
@@ -100,14 +112,14 @@ class BoletimDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
         return super().delete(request, *args, **kwargs)
 
 class BoletimDetailView(LoginRequiredMixin, DetailView):
-    model = models.Boletim
+    model = Boletim
     template_name = 'boletim_detail.html'
     context_object_name = 'boletim'
     permission_required = 'boletim.change_boletim'
 
     def get_queryset(self):
         return (
-            models.Boletim.objects
+            Boletim.objects
             .select_related('relatorgcm', 'coordenar_turno')
             .prefetch_related(
                 'guarnicao',
@@ -121,7 +133,7 @@ class BoletimIniciarView(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         gcm_logado = getattr(request.user, 'gcm_profile', None)
 
-        boletim = models.Boletim.objects.create(
+        boletim = Boletim.objects.create(
             status='EM_ANDAMENTO',
             data_hora_inicio=timezone.now(),
             relatorgcm=gcm_logado,
@@ -131,8 +143,8 @@ class BoletimIniciarView(LoginRequiredMixin, View):
         return redirect('boletim_update', pk=boletim.pk)
 
 class BoletimUpdateView(LoginRequiredMixin, UpdateView):
-    model = models.Boletim
-    form_class = forms.BoletimForm
+    model = Boletim
+    form_class = BoletimForm
     template_name = 'boletim_update.html'
     permission_required = 'boletim.change_boletim'
     success_url = reverse_lazy('boletim_list')
@@ -140,7 +152,7 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
     def get_queryset(self):
         gcm_logado = getattr(self.request.user, 'gcm_profile', None)
         if not gcm_logado:
-            return models.Boletim.objects.none()
+            return Boletim.objects.none()
 
         # Só permite editar se estiver EM_ANDAMENTO e pertencer ao GCM logado
         return super().get_queryset().filter(
@@ -152,9 +164,16 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['envolvimentos'] = self.object.envolvimentos.select_related('envolvido').all()
         context['veiculos_associados'] = self.object.veiculos_associados.select_related('veiculo').all()
+        
+        gcm_logado = getattr(self.request.user, 'gcm_profile', None)
+        context['termo_aceito'] = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
+        context['form_midia'] = BoletimMidiaForm()
+
         return context
 
     def form_valid(self, form):
+        if not form.instance.relatorgcm:
+            form.instance.relatorgcm = getattr(self.request.user, 'gcm_profile', None)
         acao = self.request.POST.get('acao')
 
         if acao == 'finalizar':
@@ -174,16 +193,12 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
 
         return super().form_valid(form)
     
-    # usamos esse meto poque precisamos passar a pk para a rota update por 
-    # issao nao usamos o success_url = reverse_lazy('boletim_list')
-    # def get_success_url(self):
-    #     return reverse_lazy('boletim_update', kwargs={'pk': self.object.pk})
-
+    
 class BoletimCancelarView(LoginRequiredMixin, View):
     # """Apaga o boletim APENAS se nunca foi salvo e não tem envolvidos/veículos.
     # Caso contrário, preserva o progresso e apenas volta para a lista."""
     def post(self, request, pk, *args, **kwargs):
-        boletim = get_object_or_404(models.Boletim, pk=pk)
+        boletim = get_object_or_404(Boletim, pk=pk)
 
         ja_foi_salvo = (boletim.updated_at - boletim.created_at).total_seconds() > 1
         tem_vinculos = boletim.envolvimentos.exists() or boletim.veiculos_associados.exists()
@@ -204,7 +219,7 @@ class BoletimCancelarView(LoginRequiredMixin, View):
 class BoletimGuarnicaoModalView(LoginRequiredMixin, View):
     """Carrega o conteúdo do modal e também responde à busca em tempo real."""
     def get(self, request, pk, *args, **kwargs):
-        boletim = get_object_or_404(models.Boletim, pk=pk)
+        boletim = get_object_or_404(Boletim, pk=pk)
         termo = request.GET.get('q', '').strip()
 
         # Busca GCMs ativos (ajuste o filtro se seu model Gcm tiver campo 'ativo')
@@ -243,7 +258,7 @@ class BoletimGuarnicaoAdicionarView(LoginRequiredMixin, View):
     permission_required = 'boletim.change_boletim'
     """Adiciona o GCM ao boletim e atualiza tanto o botão no modal quanto a lista na tela principal."""
     def post(self, request, pk, gcm_id, *args, **kwargs):
-        boletim = get_object_or_404(models.Boletim, pk=pk)
+        boletim = get_object_or_404(Boletim, pk=pk)
         gcm = get_object_or_404(Gcm, pk=gcm_id)
 
         boletim.guarnicao.add(gcm)
@@ -259,7 +274,7 @@ class BoletimGuarnicaoAdicionarView(LoginRequiredMixin, View):
 class BoletimGuarnicaoRemoverView(LoginRequiredMixin, View):
     """Remove o GCM do boletim e atualiza a lista e o contador na tela principal."""
     def post(self, request, pk, gcm_id, *args, **kwargs):
-        boletim = get_object_or_404(models.Boletim, pk=pk)
+        boletim = get_object_or_404(Boletim, pk=pk)
         gcm = get_object_or_404(Gcm, pk=gcm_id)
 
         boletim.guarnicao.remove(gcm)
@@ -307,6 +322,10 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
         if envolvido_id:
             envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
             form_envolvido = EnvolvidoForm(instance=envolvido)
+            vinculo_existente = BoletimEnvolvimento.objects.filter(boletim=boletim, envolvido=envolvido).first()
+            form_vinculo = BoletimEnvolvimentoForm(instance=vinculo_existente)
+            # Conta quantos OUTROS boletins esse envolvido já possui (alerta de reincidência)
+            passagens_anteriores = BoletimEnvolvimento.objects.filter(envolvido=envolvido).exclude(boletim=boletim).select_related('boletim').order_by('-boletim__data_emissao')
         else:
             envolvido = None
             # Já inicia com cidade/UF padrão para agilizar o cadastro
@@ -314,14 +333,21 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
                 'cidade': 'CONSELHEIRO LAFAIETE',
                 'uf': 'MG',
             })
+            form_vinculo = BoletimEnvolvimentoForm()
+            passagens_anteriores = []
+        
 
-        form_vinculo = BoletimEnvolvimentoForm()
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        termo_aceito = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
 
         return render(request, 'partials/form_envolvido_modal.html', {
             'boletim': boletim,
             'envolvido': envolvido,
             'form_envolvido': form_envolvido,
             'form_vinculo': form_vinculo,
+            'termo_aceito': termo_aceito,
+            'form_foto': EnvolvidoFotoForm(),
+            'passagens_anteriores': passagens_anteriores,
         })
 
     def post(self, request, pk, *args, **kwargs):
@@ -332,6 +358,12 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
 
         form_envolvido = EnvolvidoForm(request.POST, instance=envolvido)
         form_vinculo = BoletimEnvolvimentoForm(request.POST)
+
+        if envolvido_id:          
+            # Conta quantos OUTROS boletins esse envolvido já possui (alerta de reincidência)
+            passagens_anteriores = BoletimEnvolvimento.objects.filter(envolvido=envolvido).exclude(boletim=boletim).select_related('boletim').order_by('-boletim__data_emissao')
+        else:          
+            passagens_anteriores = []
 
         if form_envolvido.is_valid() and form_vinculo.is_valid():
             with transaction.atomic():
@@ -361,11 +393,16 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
             })
 
         # Se houver erro de validação (ex: CPF inválido), devolve o formulário com os erros
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        termo_aceito = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
         return render(request, 'partials/form_envolvido_modal.html', {
             'boletim': boletim,
             'envolvido': envolvido,
             'form_envolvido': form_envolvido,
             'form_vinculo': form_vinculo,
+            'termo_aceito': termo_aceito,
+            'form_foto': EnvolvidoFotoForm(),
+            'passagens_anteriores': passagens_anteriores,
         })
 
 
@@ -635,8 +672,6 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import EnvolvidoForm
-
 
 class BuscarCepHTMXView(LoginRequiredMixin, View):
     """Consulta o ViaCEP via curl do sistema e retorna o bloco de endereço para o HTMX."""

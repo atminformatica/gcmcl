@@ -26,4 +26,11 @@ urlpatterns = [
 
     path('htmx/buscar-cep/', views.BuscarCepHTMXView.as_view(), name='htmx_buscar_cep'),
 
+    # Rotas HTMX de Termo de Compromisso e Mídias (Fotos/Vídeos)
+    # path('htmx/termo-midia/aceitar/', views.AceitarTermoMidiaView.as_view(), name='htmx_aceitar_termo_midia'),
+    # path('<int:pk>/midias/adicionar/', views.BoletimMidiaAdicionarView.as_view(), name='boletim_midia_adicionar'),
+    # path('<int:pk>/midias/remover/<int:midia_id>/', views.BoletimMidiaRemoverView.as_view(), name='boletim_midia_remover'),
+    # path('<int:pk>/envolvidos/<int:envolvido_id>/fotos/adicionar/', views.EnvolvidoFotoAdicionarView.as_view(), name='envolvido_foto_adicionar'),
+    # path('<int:pk>/envolvidos/<int:envolvido_id>/fotos/remover/<int:foto_id>/', views.EnvolvidoFotoRemoverView.as_view(), name='envolvido_foto_remover'),
+
 ]

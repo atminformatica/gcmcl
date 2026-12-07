@@ -1,7 +1,72 @@
-# app: boletim/forms.py
 from django import forms
-from . import models
-from .models import Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo
+import os
+from django import forms
+from .models import Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo, BoletimMidia, EnvolvidoFoto
+
+
+class BoletimMidiaForm(forms.ModelForm):
+    class Meta:
+        model = BoletimMidia
+        fields = ['arquivo', 'descricao']
+        widgets = {
+            'arquivo': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm',
+            }),
+            'descricao': forms.TextInput(attrs={
+                'class': 'form-control text-uppercase',
+                'placeholder': 'Ex: Dano na viatura, objeto apreendido, filmagem...',
+                'oninput': 'this.value = this.value.toUpperCase()',
+            }),
+        }
+
+    def clean_arquivo(self):
+        arquivo = self.cleaned_data.get('arquivo')
+        if not arquivo:
+            raise forms.ValidationError('Selecione uma foto ou vídeo.')
+
+        # Limite máximo de 30 MB
+        limite_bytes = 30 * 1024 * 1024
+        if arquivo.size > limite_bytes:
+            tamanho_mb = round(arquivo.size / (1024 * 1024), 1)
+            raise forms.ValidationError(f'O arquivo possui {tamanho_mb} MB. O limite máximo permitido é 30 MB.')
+
+        ext = os.path.splitext(arquivo.name)[1].lower()
+        extensoes_permitidas = ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.mov', '.webm']
+        if ext not in extensoes_permitidas:
+            raise forms.ValidationError('Formato não suportado. Envie apenas JPG, PNG, WEBP, MP4, MOV ou WEBM.')
+
+        return arquivo
+
+
+class EnvolvidoFotoForm(forms.ModelForm):
+    class Meta:
+        model = EnvolvidoFoto
+        fields = ['foto', 'observacao']
+        widgets = {
+            'foto': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/png,image/webp',
+            }),
+            'observacao': forms.TextInput(attrs={
+                'class': 'form-control text-uppercase',
+                'placeholder': 'Ex: Rosto frontal, tatuagem braço direito...',
+                'oninput': 'this.value = this.value.toUpperCase()',
+            }),
+        }
+
+    def clean_foto(self):
+        foto = self.cleaned_data.get('foto')
+        if not foto:
+            raise forms.ValidationError('Selecione uma fotografia.')
+
+        # Limite de 10 MB antes da compressão automática do Pillow
+        limite_bytes = 10 * 1024 * 1024
+        if foto.size > limite_bytes:
+            raise forms.ValidationError('A imagem excede o limite de 10 MB.')
+
+        return foto
+
 
 class VeiculoForm(forms.ModelForm):
     class Meta:
@@ -263,7 +328,12 @@ class BoletimForm(forms.ModelForm):
             'data_recebimento_autoridade': 'Data de Recebimento',
         }
 
-   
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in ['relatorgcm', 'relator_ocupacao_atual', 'relator_documento']:
+            if campo in self.fields:
+                self.fields[campo].disabled = True
+                
     def clean_numero_boletim(self):
         numero = self.cleaned_data.get('numero_boletim')
         if numero:
