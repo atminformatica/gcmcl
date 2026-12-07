@@ -9,7 +9,7 @@
         </h1>
     </div>
 
-    <form method="post" class="form" novalidate>
+    <form enctype="multipart/form-data" method="post" class="form" novalidate>
         {% csrf_token %}
 
         <!-- LINHA SUPERIOR (Lado a Lado em telas LG) -->
@@ -84,6 +84,32 @@
                     <c-_campo_input :field="form.naturalidade" cols="col-12 col-md-3" label="Naturalidade:" maxlength="100"/>
                     <c-_campo_input :field="form.pai" cols="col-12 col-md-3" label="Pai:" maxlength="150"/>
                     <c-_campo_input :field="form.mae" cols="col-12 col-md-3" label="Mãe:" maxlength="150"/>
+                </div>
+            </div>
+        </div>
+
+         <!-- 3.1  foto -->
+        <div class="card mb-4 shadow-sm border-0 border-top border-3">
+            <div class="card-header bg-body-tertiary py-3">
+                <h2 class="h6 mb-0 fw-bold text-uppercase ">
+                    Foto 3x4 oficial
+                </h2>
+            </div>
+            <div class="card-body">                
+                <!-- Campo de Foto 3x4 (Exibe a foto atual salva, se existir) -->
+                <div class="row align-items-center g-3 mb-3">
+                    {% if form.instance.foto %}
+                        <div class="col-auto">
+                            <img src="{{ form.instance.foto.url }}" 
+                                 alt="Foto 3x4 de {{ form.instance.nome_guerra }}" 
+                                 class="rounded border shadow-sm object-fit-cover" 
+                                 style="width: 90px; height: 120px;">
+                        </div>
+                    {% endif %}
+                    <div class="col">                        
+                        {{ form.foto }}
+                        <div class="form-text small">Formatos aceitos: JPG ou PNG. A foto será atualizada após salvar.</div>
+                    </div>
                 </div>
             </div>
         </div>

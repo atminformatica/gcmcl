@@ -7,7 +7,7 @@
 
 from django.db import models
 from django.contrib.auth.models import User
-
+import os
 
 class Gcm(models.Model):
     OPCOES_SEXO = [
@@ -44,6 +44,18 @@ class Gcm(models.Model):
         default='',
         verbose_name='SEXO'
     )
+    def caminho_foto_gcm(instance, filename):
+        ext = os.path.splitext(filename)[1].lower()
+        identificador = instance.matricula or instance.pk or 'novo'
+        return f'gcms/fotos/gcm_{identificador}{ext}'
+
+    foto = models.ImageField(
+        upload_to=caminho_foto_gcm,
+        blank=True,
+        null=True,
+        verbose_name='FOTO 3x4'
+    )
+
     pai = models.CharField(max_length=150, blank=True, default='', verbose_name='PAI')
     mae = models.CharField(max_length=150, blank=True, default='', verbose_name='MÃE')
     naturalidade = models.CharField(max_length=100, blank=True, default='', verbose_name='NATURALIDADE')
@@ -95,6 +107,7 @@ class Gcm(models.Model):
         verbose_name_plural = "GCMs"
         ordering = ['nome_guerra']
 
+       
     def save(self, *args, **kwargs):
         if self.nome:
             self.nome = self.nome.strip().upper()

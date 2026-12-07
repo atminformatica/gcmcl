@@ -6,6 +6,7 @@ class GcmForm(forms.ModelForm):
         model = models.Gcm
         
         fields = [
+            'foto',
             'user',
             'nome',
             'nome_guerra',
@@ -37,6 +38,7 @@ class GcmForm(forms.ModelForm):
         ]
         
         widgets = {
+            'foto': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'user': forms.Select(attrs={'class': 'form-select text-uppercase'}),
             'nome': forms.TextInput(attrs={'class': 'form-control text-uppercase'}),
             'nome_guerra': forms.TextInput(attrs={'class': 'form-control text-uppercase'}),
@@ -72,6 +74,7 @@ class GcmForm(forms.ModelForm):
 
 
         labels = {
+            'foto': 'Foto',
             'user': 'Usuário do Sistema',
             'nome': 'Nome',
             'nome_guerra': 'Nome de Guerra',

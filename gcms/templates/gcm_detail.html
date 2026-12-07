@@ -5,12 +5,28 @@
     <!-- Cabeçalho da Ficha -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
+            <span class="badge bg-primary fs-6 ">Matrícula: {{ object.matricula }}</span>
             <h2 class="mb-0">
                 {{ object.nome_guerra|default:object.nome }}
-                <span class="badge bg-primary fs-6 ms-2">Matrícula: {{ object.matricula }}</span>
+                
             </h2>
             <small class="text-muted">{{ object.nome }} • Usuário: {{ object.user }}</small>
-        </div>        
+        </div>  
+        
+        <div class="col-auto">
+            {% if object.foto %}
+                <img src="{{ object.foto.url }}" 
+                        alt="Foto 3x4 de {{ object.nome_guerra }}" 
+                        class="rounded border shadow-sm object-fit-cover" 
+                        style="width: 90px; height: 120px;">
+            {% else %}
+                <div class="rounded border bg-body-secondary d-flex flex-column align-items-center justify-content-center text-body-secondary" 
+                        style="width: 90px; height: 120px;">
+                    <i class="bi bi-person-bounding-box fs-3 mb-1"></i>
+                    <span style="font-size: 0.7rem;">FOTO 3x4</span>
+                </div>
+            {% endif %}
+        </div>
     </div>
 
     <div class="row g-4">
@@ -49,6 +65,9 @@
                             <small class="text-muted d-block">Nome da Mãe</small>
                             <span>{{ object.mae|default:"-" }}</span>
                         </div>
+                    </div>
+                    <div class="row">
+                        {{form.foto}}
                     </div>
                 </div>
             </div>
