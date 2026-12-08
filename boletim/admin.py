@@ -5,8 +5,11 @@ from django.contrib import admin
 from django import forms
 from django.db import models
 
-from .models import Envolvido, Veiculo, Boletim, BoletimEnvolvimento, BoletimVeiculo
-
+from django.utils.html import format_html
+from .models import (
+    Boletim, Envolvido, BoletimEnvolvimento, Veiculo, BoletimVeiculo,
+    TermoAceiteMidia, BoletimMidia, EnvolvidoFoto
+)
 
 @admin.register(Veiculo)
 class VeiculoAdmin(admin.ModelAdmin):
@@ -63,8 +66,45 @@ class VeiculoAdmin(admin.ModelAdmin):
     )
 
 
+# 1. Inline de Fotos e Vídeos dentro do BoletimAdmin
+class BoletimMidiaInline(admin.TabularInline):
+    model = BoletimMidia
+    extra = 1
+    fields = ('preview_midia', 'arquivo', 'tipo', 'descricao', 'enviado_por', 'created_at')
+    readonly_fields = ('preview_midia', 'tipo', 'created_at')
+
+    @admin.display(description='Prévia')
+    def preview_midia(self, obj):
+        if not obj.pk or not obj.arquivo:
+            return "—"
+        if obj.tipo == 'IMAGEM':
+            return format_html(
+                '<a href="{0}" target="_blank"><img src="{0}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;" /></a>',
+                obj.arquivo.url
+            )
+        return format_html('<a href="{0}" target="_blank">🎬 Ver Vídeo</a>', obj.arquivo.url)
+
+
+# 2. Inline de Fotografias dentro do EnvolvidoAdmin
+class EnvolvidoFotoInline(admin.TabularInline):
+    model = EnvolvidoFoto
+    extra = 1
+    fields = ('preview_foto', 'foto', 'observacao', 'boletim_origem', 'enviado_por', 'created_at')
+    readonly_fields = ('preview_foto', 'created_at')
+
+    @admin.display(description='Prévia')
+    def preview_foto(self, obj):
+        if obj.pk and obj.foto:
+            return format_html(
+                '<a href="{0}" target="_blank"><img src="{0}" style="width: 55px; height: 70px; object-fit: cover; border-radius: 4px;" /></a>',
+                obj.foto.url
+            )
+        return "—"
+
+
 @admin.register(Envolvido)
 class EnvolvidoAdmin(admin.ModelAdmin):
+    inlines = [EnvolvidoFotoInline]
     # Deixa todos os inputs de texto (CharField) visualmente em MAIÚSCULO no Admin
     formfield_overrides = {
         models.CharField: {
@@ -136,6 +176,10 @@ class BoletimVeiculoInline(admin.TabularInline):
 
 @admin.register(Boletim)
 class BoletimAdmin(admin.ModelAdmin):
+    # Tabelas filhas dentro da tela do Boletim
+    inlines = [BoletimEnvolvimentoInline, BoletimVeiculoInline, BoletimMidiaInline]
+        
+   
     # Deixa todos os inputs de texto visualmente em MAIÚSCULO no Admin
     formfield_overrides = {
         models.CharField: {
@@ -183,8 +227,7 @@ class BoletimAdmin(admin.ModelAdmin):
     # Busca rápida para Relator e Coordenador (exige search_fields no GcmAdmin, que você já tem!)
     autocomplete_fields = ('relatorgcm', 'coordenar_turno')
 
-    # Tabelas filhas dentro da tela do Boletim
-    inlines = [BoletimEnvolvimentoInline, BoletimVeiculoInline]
+
 
     # Campos apenas de leitura
     readonly_fields = ('created_at', 'updated_at')
@@ -228,3 +271,16 @@ class BoletimAdmin(admin.ModelAdmin):
             'fields': (('created_at', 'updated_at'),)
         }),
     )
+
+# 3. Auditoria dos Termos de Compromisso assinados pelos GCMs (Somente Leitura)
+@admin.register(TermoAceiteMidia)
+class TermoAceiteMidiaAdmin(admin.ModelAdmin):
+    list_display = ('gcm', 'versao_termo', 'ip_aceite', 'aceito_em')
+    search_fields = ('gcm__nome', 'gcm__nome_guerra', 'gcm__matricula', 'ip_aceite')
+    readonly_fields = ('gcm', 'versao_termo', 'ip_aceite', 'aceito_em')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
