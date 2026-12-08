@@ -34,4 +34,7 @@ urlpatterns = [
     path('<int:pk>/envolvidos/<int:envolvido_id>/fotos/adicionar/', views.EnvolvidoFotoAdicionarView.as_view(), name='envolvido_foto_adicionar'),
     path('<int:pk>/envolvidos/<int:envolvido_id>/fotos/remover/<int:foto_id>/', views.EnvolvidoFotoRemoverView.as_view(), name='envolvido_foto_remover'),
 
+    # Consulta de Suspeitos / envolvidos como AUTOR em boletins
+    path('reconhecimento/', views.ReconhecimentoSuspeitosView.as_view(), name='reconhecimento_suspeitos'),
+    path('reconhecimento/<int:envolvido_id>/detalhes/', views.ReconhecimentoDetalheModalView.as_view(), name='reconhecimento_detalhe_modal'),
 ]

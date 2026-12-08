@@ -1,0 +1,77 @@
+<div class="row g-3">
+    {% for pessoa in suspeitos %}
+        {% with foto_capa=pessoa.fotos.first %}
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="card h-100 bg-body-tertiary border-0 shadow-sm overflow-hidden">
+                <!-- Imagem Principal com Badges -->
+                <div class="position-relative bg-dark" style="height: 220px;">
+                    {% if foto_capa %}
+                        <a href="{{ foto_capa.foto.url }}" target="_blank" title="Ampliar foto principal">
+                            <img src="{{ foto_capa.foto.url }}" 
+                                 alt="Foto de {{ pessoa.nome }}" 
+                                 class="w-100 h-100 object-fit-cover">
+                        </a>
+                    {% endif %}
+
+                    <!-- Badge de Passagens como AUTOR -->
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm">
+                        {{ pessoa.total_autor }} ocorrência(s) Autor
+                    </span>
+
+                    <!-- Badge de Total de Fotos -->
+                    {% if pessoa.total_fotos > 1 %}
+                        <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 end-0 m-2">
+                            <i class="bi bi-images me-1"></i>{{ pessoa.total_fotos }} fotos
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Dados Essenciais -->
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3 class="h6 fw-bold text-uppercase mb-1 text-truncate" title="{{ pessoa.nome }}">
+                            {{ pessoa.nome }}
+                        </h3>
+
+                        <div class="small text-body-secondary mb-1">
+                            <i class="bi bi-geo-alt-fill me-1"></i>
+                            {{ pessoa.bairro|default:"Bairro não informado" }}
+                            {% if pessoa.cidade %} • {{ pessoa.cidade }}{% endif %}
+                        </div>
+
+                        {% if foto_capa.observacao %}
+                            <div class="small text-warning-emphasis bg-warning-subtle rounded px-2 py-1 mt-2 text-truncate" title="{{ foto_capa.observacao }}">
+                                <i class="bi bi-eye-fill me-1"></i>{{ foto_capa.observacao }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-3 pt-2 border-top d-grid">
+                        <button type="button"
+                                class="btn btn-outline-info btn-sm fw-semibold"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalDetalheReconhecimento"
+                                hx-get="{% url 'reconhecimento_detalhe_modal' pessoa.id %}"
+                                hx-target="#body-modal-reconhecimento">
+                            <i class="bi bi-folder2-open me-1"></i> Ver Fotos e Histórico
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+    {% empty %}
+        <div class="col-12">
+            <div class="card bg-body-tertiary border-0 shadow-sm text-center py-5">
+                <i class="bi bi-camera-video-off fs-1 text-body-secondary mb-2"></i>
+                <p class="text-body-secondary mb-0">Nenhum indivíduo encontrado com os filtros informados.</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+    <div class="mt-3">
+        {% include 'components/_pagination.html' %}
+    </div>
+{% endif %}

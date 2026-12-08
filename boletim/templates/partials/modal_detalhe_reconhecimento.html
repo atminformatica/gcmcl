@@ -1,0 +1,67 @@
+<div class="container-fluid px-0">
+    <!-- Dados Básicos do Indivíduo -->
+    <div class="card bg-body-tertiary border-0 mb-3">
+        <div class="card-body p-3">
+            <h6 class="fw-bold text-uppercase mb-2" style="color: #1ea0ba;">{{ envolvido.nome }}</h6>
+            <div class="row g-2 small">
+                <div class="col-6 col-md-4"><strong>Nascimento:</strong> {{ envolvido.datanascimento|date:"d/m/Y"|default:"--" }}</div>
+                <div class="col-6 col-md-4"><strong>CPF:</strong> {{ envolvido.cpf|default:"--" }}</div>
+                <div class="col-12 col-md-4"><strong>Mãe:</strong> {{ envolvido.mae|default:"--" }}</div>
+                <div class="col-12">
+                    <strong>Endereço:</strong> 
+                    {{ envolvido.endereco|default:"--" }}{% if envolvido.numero %}, {{ envolvido.numero }}{% endif %} — {{ envolvido.bairro|default:"--" }} ({{ envolvido.cidade|default:"--" }})
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Todas as Fotos Registradas (Rosto, Perfil, Tatuagens) -->
+    <h6 class="fw-bold text-uppercase small mb-2" style="color: #1ea0ba;">
+        <i class="bi bi-images me-1"></i> Registros Fotográficos ({{ envolvido.fotos.count }})
+    </h6>
+    <div class="row g-2 mb-4">
+        {% for f in envolvido.fotos.all %}
+            <div class="col-6 col-sm-4 col-md-3">
+                <div class="card h-100 bg-body border shadow-sm">
+                    <a href="{{ f.foto.url }}" target="_blank" title="Abrir em tamanho real">
+                        <img src="{{ f.foto.url }}" alt="Foto" class="card-img-top object-fit-cover" style="height: 140px;">
+                    </a>
+                    <div class="card-body p-2">
+                        <div class="small fw-semibold">{{ f.observacao|default:"Registro fotográfico" }}</div>
+                        <div class="text-body-secondary" style="font-size: 0.7rem;">
+                            {{ f.created_at|date:"d/m/Y" }}
+                            {% if f.boletim_origem %} • BI {{ f.boletim_origem.numero_boletim|default:f.boletim_origem.pk }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Histórico de Ocorrências como AUTOR -->
+    <h6 class="fw-bold text-uppercase small mb-2 text-danger">
+        <i class="bi bi-exclamation-octagon-fill me-1"></i> Ocorrências Qualificado como AUTOR ({{ passagens_autor.count }})
+    </h6>
+    <div class="list-group">
+        {% for item in passagens_autor %}
+            <div class="list-group-item bg-body-tertiary d-flex justify-content-between align-items-center">
+                <div class="small">
+                    <div class="fw-bold">
+                        BI {{ item.boletim.numero_boletim|default:item.boletim.pk }} — {{ item.boletim.tipificacao_ocorrencia|default:"Sem tipificação" }}
+                    </div>
+                    <div class="text-body-secondary">
+                        Data: {{ item.boletim.data_emissao|date:"d/m/Y"|default:"--" }} • Local: {{ item.boletim.bairro_dofato|default:"--" }}
+                    </div>
+                </div>
+                <a href="{% url 'boletim_detail' item.boletim.pk %}" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="btn btn-outline-primary btn-sm text-nowrap">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Ver BI
+                    </a>
+            </div>
+        {% empty %}
+            <div class="small text-body-secondary fst-italic">Nenhum boletim encontrado.</div>
+        {% endfor %}
+    </div>
+</div>

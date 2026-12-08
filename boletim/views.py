@@ -7,7 +7,8 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.staticfiles import finders
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q , Count
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import get_template
@@ -332,7 +333,7 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
             vinculo_existente = BoletimEnvolvimento.objects.filter(boletim=boletim, envolvido=envolvido).first()
             form_vinculo = BoletimEnvolvimentoForm(instance=vinculo_existente)
             # Conta quantos OUTROS boletins esse envolvido já possui (alerta de reincidência)
-            
+
             # passagens_anteriores = BoletimEnvolvimento.objects.filter(envolvido=envolvido).exclude(boletim=boletim).select_related('boletim').order_by('-boletim__data_emissao')
             
             # Filtra apenas registros anteriores em que o envolvido figurou como AUTOR
@@ -883,4 +884,87 @@ class BoletimMidiaRemoverView(LoginRequiredMixin, View):
             'object': boletim,
             'termo_aceito': True,
             'form_midia': BoletimMidiaForm(),
+        })
+
+class ReconhecimentoSuspeitosView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    """Galeria de consulta visual de indivíduos com fotografia e registros como AUTOR."""
+    permission_required = 'boletim.view_boletim'
+
+    def get(self, request, *args, **kwargs):
+        # Garante que apenas GCMs ativos ou superusuários acessem
+        if not (request.user.is_superuser or getattr(request.user, 'gcm_profile', None)):
+            return HttpResponse('Acesso restrito ao efetivo da GCM.', status=403)
+
+        q = request.GET.get('q', '').strip()
+        bairro = request.GET.get('bairro', '').strip()
+        ordem = request.GET.get('ordem', 'recentes')
+
+        # Filtra apenas envolvidos que possuem foto E já foram qualificados como AUTOR
+        queryset = (
+            Envolvido.objects
+            .filter(fotos__isnull=False, participacoes__tipo_envolvimento='AUTOR')
+            .annotate(
+                total_autor=Count(
+                    'participacoes',
+                    filter=Q(participacoes__tipo_envolvimento='AUTOR'),
+                    distinct=True
+                ),
+                total_fotos=Count('fotos', distinct=True)
+            )
+            .prefetch_related('fotos', 'participacoes__boletim')
+            .distinct()
+        )
+
+        if q:
+            queryset = queryset.filter(
+                Q(nome__icontains=q) |
+                Q(cpf__icontains=q) |
+                Q(mae__icontains=q) |
+                Q(fotos__observacao__icontains=q) |
+                Q(participacoes__boletim__tipificacao_ocorrencia__icontains=q)
+            ).distinct()
+
+        if bairro:
+            queryset = queryset.filter(
+                Q(bairro__icontains=bairro) |
+                Q(participacoes__boletim__bairro_dofato__icontains=bairro)
+            ).distinct()
+
+        if ordem == 'reincidencia':
+            queryset = queryset.order_by('-total_autor', 'nome')
+        else:
+            queryset = queryset.order_by('-fotos__created_at', 'nome')
+
+        paginator = Paginator(queryset, 12)
+        page_number = request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+
+        context = {
+            'suspeitos': page_obj,
+            'page_obj': page_obj,
+            'q': q,
+            'bairro': bairro,
+            'ordem': ordem,
+        }
+
+        if request.headers.get('HX-Request'):
+            return render(request, 'partials/lista_reconhecimento.html', context)
+
+        return render(request, 'reconhecimento_suspeitos.html', context)
+
+
+class ReconhecimentoDetalheModalView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    """Abre modal com todas as fotos (rosto, perfil, tatuagens) e histórico de ocorrências do indivíduo."""
+    permission_required = 'boletim.view_boletim'
+
+    def get(self, request, envolvido_id, *args, **kwargs):
+        envolvido = get_object_or_404(
+            Envolvido.objects.prefetch_related('fotos', 'participacoes__boletim'),
+            pk=envolvido_id
+        )
+        passagens_autor = envolvido.participacoes.filter(tipo_envolvimento='AUTOR').select_related('boletim').order_by('-boletim__data_emissao')
+
+        return render(request, 'partials/modal_detalhe_reconhecimento.html', {
+            'envolvido': envolvido,
+            'passagens_autor': passagens_autor,
         })
