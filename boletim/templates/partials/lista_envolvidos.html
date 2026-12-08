@@ -60,6 +60,20 @@
                             hx-swap="outerHTML">
                         <i class="bi bi-trash"></i>
                     </button>
+
+                    <!-- Botão Fotos do Envolvido -->
+                    <button type="button" 
+                            class="btn btn-outline-info btn-sm text-nowrap" 
+                            title="Fotos do Envolvido"
+                            data-bs-toggle="modal" 
+                            data-bs-target="#modalFotosEnvolvido"
+                            hx-get="{% url 'envolvido_foto_modal' object.pk item.envolvido.id %}"
+                            hx-target="#body-modal-fotos-envolvido">
+                        <i class="bi bi-camera-fill"></i>
+                        {% if item.envolvido.fotos.count %}
+                            <span class="badge bg-info text-dark ms-1">{{ item.envolvido.fotos.count }}</span>
+                        {% endif %}
+                    </button>
                 </div>
             </div>
         {% empty %}

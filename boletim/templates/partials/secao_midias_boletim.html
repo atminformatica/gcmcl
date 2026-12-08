@@ -1,0 +1,122 @@
+<div id="secao-midias-boletim" class="card bg-body-tertiary border-0 border-start border-4 shadow-sm mb-3" style="border-color: #1ea0ba !important;">
+    <div class="card-header bg-transparent border-bottom py-2 px-3 px-sm-4 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+            8. Anexos Fotográficos e Vídeos da Ocorrência
+        </h2>
+        <span class="badge bg-body-secondary text-body-emphasis border">
+            {{ object.midias.count }} arquivo(s)
+        </span>
+    </div>
+
+    <div class="card-body p-3 p-sm-4">
+        {% if not termo_aceito %}
+            <!-- TERMO DE COMPROMISSO JURÍDICO (LGPD / LEI 13.869/2019) -->
+            <div class="alert alert-warning border-warning shadow-sm mb-0" role="alert">
+                <h6 class="fw-bold text-uppercase mb-2">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Termo de Compromisso e Responsabilidade no Uso de Imagens
+                </h6>
+                <p class="small mb-2" style="text-align: justify;">
+                    Declaro, na qualidade de agente público da <strong>Guarda Civil Municipal de Conselheiro Lafaiete</strong>, que os arquivos fotográficos e audiovisuais inseridos neste sistema têm finalidade estritamente institucional, probatória e de segurança pública (art. 4º, III, da Lei nº 13.709/2018 - LGPD), sendo vedada a captação ou divulgação de imagens vexatórias, constrangedoras ou alheias à apuração dos fatos, sob pena de responsabilidade administrativa, civil e penal (Lei nº 13.869/2019).
+                </p>
+
+                <form hx-post="{% url 'htmx_aceitar_termo_midia' %}"
+                      hx-target="#secao-midias-boletim"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <input type="hidden" name="boletim_id" value="{{ object.pk }}">
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="concordo_termo" id="check-termo-midia" required>
+                        <label class="form-check-label small fw-bold" for="check-termo-midia">
+                            Li, compreendi e assino digitalmente este Termo de Compromisso (seu usuário, data/hora e IP serão registrados).
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning btn-sm fw-bold">
+                        <i class="bi bi-pen-fill me-1"></i> Assinar Termo e Liberar Anexos
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <!-- FORMULÁRIO DE UPLOAD DE FOTO OU VÍDEO (ATÉ 30 MB) -->
+            <form hx-post="{% url 'boletim_midia_adicionar' object.pk %}"
+                  hx-encoding="multipart/form-data"
+                  hx-target="#secao-midias-boletim"
+                  hx-swap="outerHTML"
+                  class="row g-2 align-items-end mb-3 pb-3 border-bottom">
+                {% csrf_token %}
+
+                <div class="col-12 col-md-5">
+                    <label for="{{ form_midia.arquivo.id_for_label }}" class="form-label small fw-semibold mb-1">
+                        Foto ou Vídeo Curto (Máx. 30 MB)
+                    </label>
+                    {{ form_midia.arquivo }}
+                    {% if form_midia.arquivo.errors %}
+                        <div class="text-danger small mt-1">{{ form_midia.arquivo.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-12 col-md-5">
+                    <label for="{{ form_midia.descricao.id_for_label }}" class="form-label small fw-semibold mb-1">
+                        Descrição da Evidência
+                    </label>
+                    {{ form_midia.descricao }}
+                </div>
+
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary fw-semibold">
+                        <i class="bi bi-cloud-arrow-up-fill me-1"></i> Anexar
+                    </button>
+                </div>
+            </form>
+
+            <!-- GALERIA DE MÍDIAS ANEXADAS -->
+            <div class="row g-3">
+                {% for midia in object.midias.all %}
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card h-100 bg-body border shadow-sm">
+                            {% if midia.tipo == 'IMAGEM' %}
+                                <a href="{{ midia.arquivo.url }}" target="_blank" title="Abrir imagem em tamanho real">
+                                    <img src="{{ midia.arquivo.url }}" 
+                                         alt="{{ midia.descricao }}" 
+                                         class="card-img-top object-fit-cover" 
+                                         style="height: 150px;">
+                                </a>
+                            {% else %}
+                                <video controls preload="metadata" class="w-100 bg-dark" style="height: 150px;">
+                                    <source src="{{ midia.arquivo.url }}">
+                                    Seu navegador não suporta vídeo.
+                                </video>
+                            {% endif %}
+
+                            <div class="card-body p-2 d-flex flex-column justify-content-between">
+                                <p class="small fw-semibold text-body-emphasis mb-1 text-truncate" title="{{ midia.descricao }}">
+                                    {{ midia.descricao|default:"Sem descrição" }}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">
+                                    <span class="badge {% if midia.tipo == 'VIDEO' %}bg-danger-subtle text-danger-emphasis{% else %}bg-info-subtle text-info-emphasis{% endif %}">
+                                        {{ midia.tipo }}
+                                    </span>
+
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-sm py-0 px-2"
+                                            title="Remover arquivo"
+                                            hx-post="{% url 'boletim_midia_remover' object.pk midia.id %}"
+                                            hx-target="#secao-midias-boletim"
+                                            hx-swap="outerHTML"
+                                            hx-confirm="Deseja remover este anexo?">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <span class="small text-body-secondary fst-italic">Nenhuma foto ou vídeo anexado a esta ocorrência.</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

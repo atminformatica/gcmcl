@@ -14,6 +14,44 @@
             </span>
         </div>
 
+         <!-- ALERTA AUTOMÁTICO DE REINCIDÊNCIA / PASSAGENS ANTERIORES -->
+        {% if passagens_anteriores %}
+            <div class="alert alert-danger border-danger shadow-sm d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3 mb-3" role="alert">
+                <!-- Foto mais recente do Envolvido (se houver) ou Ícone de Alerta -->
+                {% with ultima_foto=envolvido.fotos.first %}
+                    {% if ultima_foto %}
+                        <a href="{{ ultima_foto.foto.url }}" target="_blank" title="Ampliar foto registrada">
+                            <img src="{{ ultima_foto.foto.url }}" 
+                                alt="Foto de {{ envolvido.nome }}" 
+                                class="rounded border border-danger object-fit-cover flex-shrink-0" 
+                                style="width: 65px; height: 80px;">
+                        </a>
+                    {% else %}
+                        <div class="fs-1 text-danger flex-shrink-0 px-2">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="small flex-grow-1">
+                    <div class="fw-bold text-uppercase text-danger-emphasis mb-1">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                        Atenção: Indivíduo com {{ passagens_anteriores|length }} registro(s) anterior(es) no sistema!
+                    </div>
+                    <ul class="mb-0 ps-3">
+                        {% for reg in passagens_anteriores|slice:":4" %}
+                            <li class="mb-1">
+                                <span class="badge bg-danger text-white me-1">{{ reg.get_tipo_envolvimento_display }}</span>
+                                <strong>BI {{ reg.boletim.numero_boletim|default:reg.boletim.pk }}</strong>
+                                ({{ reg.boletim.data_emissao|date:"d/m/Y"|default:"Sem data" }}) — 
+                                {{ reg.boletim.tipificacao_ocorrencia|default:"Tipificação não informada" }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
         <form hx-post="{% url 'boletim_envolvido_form' boletim.pk %}"
             hx-target="#conteudo-modal-envolvido"
             hx-swap="innerHTML">

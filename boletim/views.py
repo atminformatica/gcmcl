@@ -40,6 +40,11 @@ from .models import (
 
 # import ssl
 # import urllib.request
+import subprocess
+# from django.http import HttpResponse
+# from django.shortcuts import render
+# from django.views import View
+# from django.contrib.auth.mixins import LoginRequiredMixin
 
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Boletim
@@ -122,9 +127,11 @@ class BoletimDetailView(LoginRequiredMixin, DetailView):
             Boletim.objects
             .select_related('relatorgcm', 'coordenar_turno')
             .prefetch_related(
+                'envolvimentos__envolvido__fotos',
                 'guarnicao',
                 'envolvimentos__envolvido',
                 'veiculos_associados__veiculo',
+                'midias',
             )
         )
 
@@ -325,7 +332,17 @@ class BoletimEnvolvidoFormView(LoginRequiredMixin, View):
             vinculo_existente = BoletimEnvolvimento.objects.filter(boletim=boletim, envolvido=envolvido).first()
             form_vinculo = BoletimEnvolvimentoForm(instance=vinculo_existente)
             # Conta quantos OUTROS boletins esse envolvido já possui (alerta de reincidência)
-            passagens_anteriores = BoletimEnvolvimento.objects.filter(envolvido=envolvido).exclude(boletim=boletim).select_related('boletim').order_by('-boletim__data_emissao')
+            
+            # passagens_anteriores = BoletimEnvolvimento.objects.filter(envolvido=envolvido).exclude(boletim=boletim).select_related('boletim').order_by('-boletim__data_emissao')
+            
+            # Filtra apenas registros anteriores em que o envolvido figurou como AUTOR
+            passagens_anteriores = (
+                BoletimEnvolvimento.objects
+                .filter(envolvido=envolvido, tipo_envolvimento='AUTOR')
+                .exclude(boletim=boletim)
+                .select_related('boletim')
+                .order_by('-boletim__data_emissao')
+            )
         else:
             envolvido = None
             # Já inicia com cidade/UF padrão para agilizar o cadastro
@@ -666,13 +683,6 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         else:
             return HttpResponse('Erro ao gerar PDF', status=500)
 
-import json
-import subprocess
-from django.http import HttpResponse
-from django.shortcuts import render
-from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
-
 class BuscarCepHTMXView(LoginRequiredMixin, View):
     """Consulta o ViaCEP via curl do sistema e retorna o bloco de endereço para o HTMX."""
     def get(self, request, *args, **kwargs):
@@ -713,4 +723,164 @@ class BuscarCepHTMXView(LoginRequiredMixin, View):
 
         return render(request, 'partials/campos_endereco_oob.html', {
             'form_envolvido': form_envolvido,
+        })
+
+
+class EnvolvidoFotoModalView(LoginRequiredMixin, View):
+    """Abre o modal exclusivo de fotos e termo de compromisso de um envolvido vinculado."""
+    def get(self, request, pk, envolvido_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        termo_aceito = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
+
+        return render(request, 'partials/modal_fotos_envolvido.html', {
+            'boletim': boletim,
+            'envolvido': envolvido,
+            'termo_aceito': termo_aceito,
+            'form_foto': EnvolvidoFotoForm(),
+        })
+
+class EnvolvidoFotoAdicionarView(LoginRequiredMixin, View):
+    """Adiciona fotografia ao cadastro geral do Envolvido."""
+    def post(self, request, pk, envolvido_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+
+        termo_aceito = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
+        if not termo_aceito:
+            return render(request, 'partials/modal_fotos_envolvido.html', {
+                'boletim': boletim,
+                'envolvido': envolvido,
+                'termo_aceito': False,
+                'form_foto': EnvolvidoFotoForm(),
+            })
+
+        form_foto = EnvolvidoFotoForm(request.POST, request.FILES)
+        if form_foto.is_valid():
+            foto_obj = form_foto.save(commit=False)
+            foto_obj.envolvido = envolvido
+            foto_obj.boletim_origem = boletim
+            foto_obj.enviado_por = gcm_logado
+            foto_obj.save()
+            form_foto = EnvolvidoFotoForm()
+
+        return render(request, 'partials/modal_fotos_envolvido.html', {
+            'boletim': boletim,
+            'envolvido': envolvido,
+            'termo_aceito': True,
+            'form_foto': form_foto,
+            'atualizar_lista': True,
+        })
+
+class EnvolvidoFotoRemoverView(LoginRequiredMixin, View):
+    """Remove uma fotografia do cadastro do Envolvido."""
+    def post(self, request, pk, envolvido_id, foto_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
+        foto_obj = get_object_or_404(EnvolvidoFoto, pk=foto_id, envolvido=envolvido)
+        if foto_obj.foto:
+            foto_obj.foto.delete(save=False)
+        foto_obj.delete()
+
+        return render(request, 'partials/modal_fotos_envolvido.html', {
+            'boletim': boletim,
+            'envolvido': envolvido,
+            'termo_aceito': True,
+            'form_foto': EnvolvidoFotoForm(),
+            'atualizar_lista': True,
+        })
+
+
+def obter_ip_cliente(request):
+    """Captura o IP real do dispositivo do GCM para auditoria do Termo."""
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        return x_forwarded_for.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR')
+
+class AceitarTermoMidiaView(LoginRequiredMixin, View):
+    """Registra a assinatura digital do Termo de Compromisso pelo GCM logado."""
+    def post(self, request, *args, **kwargs):
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        if not gcm_logado:
+            return HttpResponse('Perfil GCM não encontrado.', status=403)
+
+        if request.POST.get('concordo_termo') == 'on':
+            TermoAceiteMidia.objects.get_or_create(
+                gcm=gcm_logado,
+                defaults={
+                    'versao_termo': '1.0',
+                    'ip_aceite': obter_ip_cliente(request),
+                }
+            )
+
+        boletim_id = request.POST.get('boletim_id')
+        envolvido_id = request.POST.get('envolvido_id')
+
+        # 1. Se assinou de dentro do Modal de Fotos de um Envolvido
+        if boletim_id and envolvido_id:
+            boletim = get_object_or_404(Boletim, pk=boletim_id)
+            envolvido = get_object_or_404(Envolvido, pk=envolvido_id)
+            return render(request, 'partials/modal_fotos_envolvido.html', {
+                'boletim': boletim,
+                'envolvido': envolvido,
+                'termo_aceito': True,
+                'form_foto': EnvolvidoFotoForm(),
+            })
+
+        # 2. Se assinou pela Seção 8 do Boletim
+        if boletim_id:
+            boletim = get_object_or_404(Boletim, pk=boletim_id)
+            return render(request, 'partials/secao_midias_boletim.html', {
+                'object': boletim,
+                'termo_aceito': True,
+                'form_midia': BoletimMidiaForm(),
+            })
+
+        return HttpResponse(status=204)
+
+class BoletimMidiaAdicionarView(LoginRequiredMixin, View):
+    """Faz o upload de foto ou vídeo curto (até 30MB) na ocorrência."""
+    def post(self, request, pk, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+
+        termo_aceito = TermoAceiteMidia.objects.filter(gcm=gcm_logado).exists() if gcm_logado else False
+        if not termo_aceito:
+            return render(request, 'partials/secao_midias_boletim.html', {
+                'object': boletim,
+                'termo_aceito': False,
+                'form_midia': BoletimMidiaForm(),
+            })
+
+        form_midia = BoletimMidiaForm(request.POST, request.FILES)
+        if form_midia.is_valid():
+            midia = form_midia.save(commit=False)
+            midia.boletim = boletim
+            midia.enviado_por = gcm_logado
+            midia.save()
+            form_midia = BoletimMidiaForm()
+
+        return render(request, 'partials/secao_midias_boletim.html', {
+            'object': boletim,
+            'termo_aceito': True,
+            'form_midia': form_midia,
+        })
+
+
+class BoletimMidiaRemoverView(LoginRequiredMixin, View):
+    """Remove uma mídia anexada ao boletim (apagando também o arquivo físico)."""
+    def post(self, request, pk, midia_id, *args, **kwargs):
+        boletim = get_object_or_404(Boletim, pk=pk)
+        midia = get_object_or_404(BoletimMidia, pk=midia_id, boletim=boletim)
+        if midia.arquivo:
+            midia.arquivo.delete(save=False)
+        midia.delete()
+
+        return render(request, 'partials/secao_midias_boletim.html', {
+            'object': boletim,
+            'termo_aceito': True,
+            'form_midia': BoletimMidiaForm(),
         })

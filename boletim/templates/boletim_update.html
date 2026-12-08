@@ -27,7 +27,7 @@
             </a>
         </div>
         <!-- Início do Formulário Principal -->
-        <form method="post" id="form-boletim" novalidate>
+        <form method="post"  id="form-boletim-principal" novalidate>
             {% csrf_token %}
 
             <!-- BLOCO 1: Controle e Numeração (CICON / REDS) -->
@@ -169,31 +169,40 @@
                     </div>
                 </div>
             </div>
-
-            <!--botoes fixos final da tela-->
-            <div class="sticky-bottom bg-body border-top py-3 mt-4 d-flex justify-content-start gap-2 shadow-sm">
-                <!-- Botão Cancelar / Sair -->
-                        <button type="button" 
-                                class="btn btn-danger btn-sm fw-semibold"
-                                hx-post="{% url 'boletim_cancelar' object.pk %}"
-                                {% comment %} hx-confirm="Deseja cancelar/sair ?" {% endcomment %}
-                            >
-                            <i class="bi bi-x-lg me-1"></i> Cancelar
-                        </button>                        
-
-                        <div class="d-flex gap-2">
-                            <!-- Salvar Rascunho (mantém EM_ANDAMENTO) -->
-                            <button type="submit" name="acao" value="rascunho" class="btn btn-warning btn-sm fw-semibold text-dark">
-                                <i class="bi bi-save me-1"></i> Salvar Rascunho
-                            </button>
-                            <!-- Finalizar Boletim (muda para FINALIZADA) -->
-                            <button type="submit" name="acao" value="finalizar" class="btn btn-success btn-sm fw-semibold"
-                                    onclick="return confirm('Após finalizar, o boletim não poderá mais ser editado. Confirma?');">
-                                <i class="bi bi-check2-circle me-1"></i> Finalizar Boletim
-                            </button>
-                        </div>
-            </div>
+           
         </form>
+        <!-- BLOCO 8: Anexos Fotográficos e Vídeos da Ocorrência -->
+        {% include 'partials/secao_midias_boletim.html' %}
+
+        <!-- Botões fixos no final da tela (conectados ao form principal via atributo form="") -->
+        <div class="sticky-bottom bg-body border-top py-3 mt-4 d-flex justify-content-start gap-2 shadow-sm">
+            <!-- Botão Cancelar / Sair -->
+            <button type="button" 
+                    class="btn btn-danger btn-sm fw-semibold"
+                    hx-post="{% url 'boletim_cancelar' object.pk %}">
+                <i class="bi bi-x-lg me-1"></i> Cancelar
+            </button>                        
+
+            <div class="d-flex gap-2">
+                <!-- Salvar Rascunho (mantém EM_ANDAMENTO) -->
+                <button type="submit" 
+                        form="form-boletim-principal" 
+                        name="acao" 
+                        value="rascunho" 
+                        class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <i class="bi bi-save me-1"></i> Salvar Rascunho
+                </button>
+                <!-- Finalizar Boletim (muda para FINALIZADA) -->
+                <button type="submit" 
+                        form="form-boletim-principal" 
+                        name="acao" 
+                        value="finalizar" 
+                        class="btn btn-success btn-sm fw-semibold"
+                        onclick="return confirm('Após finalizar, o boletim não poderá mais ser editado. Confirma?');">
+                    <i class="bi bi-check2-circle me-1"></i> Finalizar Boletim
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -248,6 +257,25 @@
             </div>
             <div class="modal-footer bg-body-tertiary">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Fotos do Envolvido -->
+<div class="modal fade" id="modalFotosEnvolvido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-body-tertiary">
+                <h5 class="modal-title fw-bold text-uppercase small" style="color: #1ea0ba;">
+                    <i class="bi bi-camera-fill me-1"></i> Registro Fotográfico do Envolvido
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="body-modal-fotos-envolvido">
+                <div class="text-center py-4 text-body-secondary">
+                    <div class="spinner-border spinner-border-sm me-1" role="status"></div> Carregando...
+                </div>
             </div>
         </div>
     </div>
