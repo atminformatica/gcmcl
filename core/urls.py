@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from core.views import home,teste
+from core.views import DashboardView
+# from core.views import home,teste
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -11,12 +12,12 @@ urlpatterns = [
 
     path('accounts/', include('allauth.urls')),
 
-    path('', home, name='home'), 
-    path('teste/', teste, name='teste'), 
-
+    # path('', home, name='home'), 
+    # path('teste/', teste, name='teste'),
+    path('', DashboardView.as_view(), name='home'), 
+     
     path('', include('gcms.urls')),
     path('', include('boletim.urls')),
-    
 ]
 
 if settings.DEBUG:
