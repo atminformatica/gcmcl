@@ -24,7 +24,7 @@ class VeiculoAdmin(admin.ModelAdmin):
     }
 
     # Colunas exibidas na listagem principal
-    list_display = ('placa', 'uf', 'categoria', 'marca_modelo', 'cor', 'chassi', 'situacao_veiculo')
+    list_display = ('placa', 'uf', 'categoria', 'marca_modelo', 'cor', 'chassi')
 
     # Campos clicáveis que abrem o registro
     list_display_links = ('placa', 'marca_modelo')
@@ -50,13 +50,6 @@ class VeiculoAdmin(admin.ModelAdmin):
         ('Numeração e Chassi', {
             'fields': (
                 ('chassi', 'numero_motor'),
-            )
-        }),
-        ('Estado e Observações', {
-            'fields': (
-                'situacao_veiculo',
-                'avarias',
-                'observacoes',
             )
         }),
         ('Registros do Sistema', {
@@ -171,8 +164,7 @@ class BoletimVeiculoInline(admin.TabularInline):
     model = BoletimVeiculo
     extra = 1
     autocomplete_fields = ['veiculo']
-    fields = ('veiculo', 'procedimento_adotado')
-
+    fields = ('veiculo', 'procedimento_adotado','situacao_veiculo','avarias','observacoes')    
 
 @admin.register(Boletim)
 class BoletimAdmin(admin.ModelAdmin):

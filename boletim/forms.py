@@ -80,9 +80,7 @@ class VeiculoForm(forms.ModelForm):
             'ano_fabricacao',
             'ano_modelo',
             'chassi',
-            'numero_motor',
-            'avarias',
-            'observacoes',
+            'numero_motor',            
         ]
         widgets = {
             'placa': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'ABC1D23', 'maxlength': '8'}),
@@ -94,8 +92,6 @@ class VeiculoForm(forms.ModelForm):
             'ano_modelo': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '2021'}),
             'chassi': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'Chassi (17 dígitos)', 'maxlength': '20'}),
             'numero_motor': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'Nº do Motor'}),
-            'avarias': forms.Textarea(attrs={'class': 'form-control', 'style': 'height: 85px;', 'placeholder': 'Descreva avarias visíveis...'}),
-            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'style': 'height: 85px;', 'placeholder': 'Observações adicionais...'}),
         }
 
     def clean_placa(self):
@@ -125,9 +121,25 @@ class BoletimVeiculoForm(forms.ModelForm):
         model = BoletimVeiculo
         fields = [
             'procedimento_adotado',
+            'situacao_veiculo', 
+            'avarias', 
+            'observacoes'
         ]
         widgets = {
             'procedimento_adotado': forms.Select(attrs={'class': 'form-select'}),
+            'situacao_veiculo': forms.Select(attrs={'class': 'form-select'}),
+            'avarias': forms.Textarea(attrs={
+                'class': 'form-control text-uppercase',
+                'rows': 2,
+                'placeholder': 'Ex: Para-choque dianteiro amassado, farol esquerdo quebrado...',
+                'oninput': 'this.value = this.value.toUpperCase()'
+            }),
+            'observacoes': forms.Textarea(attrs={
+                'class': 'form-control text-uppercase',
+                'rows': 2,
+                'placeholder': 'Ex: Veículo entregue ao condutor habilitado, chave no pátio...',
+                'oninput': 'this.value = this.value.toUpperCase()'
+            }),
         }
 
 

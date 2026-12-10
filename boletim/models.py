@@ -288,14 +288,14 @@ class Veiculo(models.Model):
         default='',
         verbose_name='NÚMERO DO MOTOR'
     )
-    situacao_veiculo = models.CharField(
-        max_length=50,
-        blank=True,
-        default='',
-        verbose_name='SITUAÇÃO DO VEÍCULO'
-    )
-    avarias = models.CharField(max_length=150, blank=True, default='', verbose_name='AVARIAS')
-    observacoes = models.TextField(blank=True, default='', verbose_name='OBSERVAÇÕES')
+    # situacao_veiculo = models.CharField(
+    #     max_length=50,
+    #     blank=True,
+    #     default='',
+    #     verbose_name='SITUAÇÃO DO VEÍCULO'
+    # )
+    # avarias = models.CharField(max_length=150, blank=True, default='', verbose_name='AVARIAS')
+    # observacoes = models.TextField(blank=True, default='', verbose_name='OBSERVAÇÕES')
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data-Hora cadastro')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Data-Hora atualizado')
@@ -318,12 +318,6 @@ class Veiculo(models.Model):
             self.chassi = self.chassi.replace(' ', '').strip().upper()
         if self.numero_motor:
             self.numero_motor = self.numero_motor.replace(' ', '').strip().upper()
-        if self.situacao_veiculo:
-            self.situacao_veiculo = self.situacao_veiculo.strip().upper()
-        if self.avarias:
-            self.avarias = self.avarias.strip().upper()
-        if self.observacoes:
-            self.observacoes = self.observacoes.strip().upper()
 
         super().save(*args, **kwargs)
 
@@ -501,6 +495,17 @@ class BoletimVeiculo(models.Model):
         ('LIBERADO_LOCAL', 'LIBERADO NO LOCAL'),
         ('APENAS_ENVOLVIDO', 'APENAS ENVOLVIDO'),
     ]
+
+    OPCOES_SITUACAO_VEICULO = [
+        ('REGULAR', 'REGULAR / EM CIRCULAÇÃO'),
+        ('FURTO_ROUBO', 'COM RESTRIÇÃO DE FURTO / ROUBO'),
+        ('CLONADO', 'SUSPEITA / CONSTATAÇÃO DE CLONAGEM'),
+        ('BLOQUEADO_JUDICIAL', 'BLOQUEADO (JUDICIAL / RENAJUD)'),
+        ('LICENCIAMENTO_VENCIDO', 'LICENCIAMENTO VENCIDO'),
+        ('BAIXADO', 'BAIXADO (SUCATA / PERDA TOTAL)'),
+        ('SINISTRADO', 'SINISTRADO / SEM CONDIÇÕES DE TRÁFEGO'),
+    ]
+
     boletim = models.ForeignKey(
         'Boletim',
         on_delete=models.CASCADE,
@@ -512,6 +517,22 @@ class BoletimVeiculo(models.Model):
         on_delete=models.CASCADE,
         related_name='historico_boletins',
         verbose_name='VEÍCULO'
+    )
+    situacao_veiculo = models.CharField(
+        max_length=30,
+        choices=OPCOES_SITUACAO_VEICULO,
+        default='REGULAR',
+        verbose_name='SITUAÇÃO CADASTRAL (DETRAN/RENAVAM)'
+    )
+    avarias = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='AVARIAS VISÍVEIS NO MOMENTO'
+    )
+    observacoes = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='OBSERVAÇÕES DO VEÍCULO NA OCORRÊNCIA'
     )
     procedimento_adotado = models.CharField(
         max_length=30,

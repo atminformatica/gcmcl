@@ -506,6 +506,9 @@ class BoletimVeiculoFormView(LoginRequiredMixin, View):
                     veiculo=veiculo_salvo,
                     defaults={
                         'procedimento_adotado': form_vinculo.cleaned_data['procedimento_adotado'],
+                         'situacao_veiculo': form_vinculo.cleaned_data['situacao_veiculo'],
+                        'avarias': form_vinculo.cleaned_data['avarias'],
+                        'observacoes': form_vinculo.cleaned_data['observacoes'],
                     }
                 )
 

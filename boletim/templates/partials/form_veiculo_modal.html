@@ -33,6 +33,22 @@
             <div class="card-body p-3">
                 <div class="row g-2">
                     <c-_campo_select :field="form_vinculo.procedimento_adotado" cols="col-12 col-md-6" label="Procedimento Adotado *" empty_label="Selecione..."/>
+                    <c-_campo_select :field="form_vinculo.situacao_veiculo" cols="col-12 col-md-6" label="Situação do veículo" empty_label="Selecione..."/>
+                </div>
+                <div class="row g-2">    
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            {{ form_vinculo.avarias }}
+                            <label for="{{ form_vinculo.avarias.id_for_label }}">Avarias Visíveis</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            {{ form_vinculo.observacoes }}
+                            <label for="{{ form_vinculo.observacoes.id_for_label }}">Observações</label>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -57,19 +73,7 @@
                     <c-_campo_input :field="form_veiculo.chassi" cols="col-12 col-md-2" label="Chassi" maxlength="20"/>
                     <c-_campo_input :field="form_veiculo.numero_motor" cols="col-12 col-md-2" label="Nº do Motor"/>
                   
-                    <div class="col-12 col-md-6">
-                        <div class="form-floating">
-                            {{ form_veiculo.avarias }}
-                            <label for="{{ form_veiculo.avarias.id_for_label }}">Avarias Visíveis</label>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <div class="form-floating">
-                            {{ form_veiculo.observacoes }}
-                            <label for="{{ form_veiculo.observacoes.id_for_label }}">Observações</label>
-                        </div>
-                    </div>
+                    
                 </div>
             </div>
         </div>

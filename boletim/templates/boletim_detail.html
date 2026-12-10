@@ -246,6 +246,9 @@
 
                                 <div class="row g-2 small text-body-secondary">
                                     <div class="col-12">
+                                        <strong class="text-body-emphasis">Situação do veículo:</strong> {{ item.situacao_veiculo|default:"--" }} 
+                                    </div>
+                                    <div class="col-12">
                                         <strong class="text-body-emphasis">Marca/Modelo:</strong> {{ item.veiculo.marca_modelo|default:"--" }} ({{ item.veiculo.get_categoria_display }})
                                     </div>
                                     <div class="col-6">
@@ -262,12 +265,12 @@
                                     </div>
                                     {% if item.veiculo.avarias %}
                                     <div class="col-12">
-                                        <strong class="text-body-emphasis">Avarias:</strong> {{ item.veiculo.avarias }}
+                                        <strong class="text-body-emphasis">Avarias:</strong> {{ item.avarias }}
                                     </div>
                                     {% endif %}
                                     {% if item.veiculo.observacoes %}
                                     <div class="col-12">
-                                        <strong class="text-body-emphasis">Obs:</strong> {{ item.veiculo.observacoes }}
+                                        <strong class="text-body-emphasis">Obs:</strong> {{ item.observacoes }}
                                     </div>
                                     {% endif %}
                                 </div>
