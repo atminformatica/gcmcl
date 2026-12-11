@@ -462,6 +462,9 @@ class Boletim(models.Model):
         verbose_name = 'Boletim'
         verbose_name_plural = 'Boletins'
         ordering = ['-data_hora_inicio', '-created_at']
+        permissions = [
+            ('ver_todos_boletins', 'Pode visualizar boletins de todos os GCMs'),
+        ]
 
     def save(self, *args, **kwargs):
         if self.numero_boletim:

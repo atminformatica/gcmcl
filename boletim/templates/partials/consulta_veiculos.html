@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h1 class="h5 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                <i class="bi bi-car-front-fill me-2"></i>Consulta Rápida de Veículos
+            </h1>
+            <p class="small text-body-secondary mb-0">
+                Consulte passagens em ocorrências da GCM por Placa, Chassi ou Número do Motor.
+            </p>
+        </div>
+    </div>
+
+    <!-- Barra de Pesquisa em Tempo Real -->
+    <div class="card bg-body-tertiary border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <label for="input-busca-veiculo" class="form-label small fw-semibold mb-1">
+                        Placa (Antiga ou Mercosul), Chassi ou Nº do Motor (mín. 3 caracteres)
+                    </label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-body"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               id="input-busca-veiculo"
+                               name="q"
+                               value="{{ q }}"
+                               oninput="this.value = this.value.toUpperCase()"
+                               class="form-control font-monospace text-uppercase"
+                               placeholder="Ex: QOL1234 ou 9BWZZZ..."
+                               hx-get="{% url 'consulta_veiculos' %}"
+                               hx-target="#resultados-veiculos"
+                               hx-trigger="keyup changed delay:350ms"
+                               autofocus>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultados Atualizados pelo HTMX -->
+    <div id="resultados-veiculos">
+        {% include 'partials/lista_consulta_veiculos.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -37,4 +37,6 @@ urlpatterns = [
     # Consulta de Suspeitos / envolvidos como AUTOR em boletins
     path('reconhecimento/', views.ReconhecimentoSuspeitosView.as_view(), name='reconhecimento_suspeitos'),
     path('reconhecimento/<int:envolvido_id>/detalhes/', views.ReconhecimentoDetalheModalView.as_view(), name='reconhecimento_detalhe_modal'),
+     # Consulta Rápida de Veículos (Placa / Chassi / Motor)
+    path('veiculos/consulta/', views.ConsultaVeiculoView.as_view(), name='consulta_veiculos'),
 ]

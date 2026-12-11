@@ -1,0 +1,144 @@
+{% if q|length < 3 %}
+    <div class="card bg-body-tertiary border-0 shadow-sm text-center py-5">
+        <i class="bi bi-upc-scan fs-1 text-body-secondary mb-2"></i>
+        <p class="text-body-secondary mb-0">
+            Digite pelo menos <strong>3 caracteres</strong> da placa, chassi ou motor para iniciar a consulta.
+        </p>
+    </div>
+{% else %}
+    <div class="row g-3">
+        {% for veiculo in veiculos %}
+            <div class="col-12">
+                <div class="card bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                    <div class="card-body p-3">
+                        <!-- Ficha Técnica Permanente do Veículo -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 pb-2 mb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="badge bg-dark text-white fs-6 font-monospace px-3 py-2 border">
+                                    {{ veiculo.placa|default:"SEM PLACA" }}{% if veiculo.uf %} / {{ veiculo.uf }}{% endif %}
+                                </span>
+                                <div>
+                                    <h3 class="h6 fw-bold text-uppercase mb-0">
+                                        {{ veiculo.marca_modelo|default:"MARCA/MODELO NÃO INFORMADO" }}
+                                    </h3>
+                                    <div class="small text-body-secondary">
+                                        Cor: <strong>{{ veiculo.cor|default:"--" }}</strong> •
+                                        Ano: <strong>{{ veiculo.ano_fabricacao|default:"--" }}/{{ veiculo.ano_modelo|default:"--" }}</strong> •
+                                        Categoria: <strong>{{ veiculo.get_categoria_display|default:"--" }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="small text-body-secondary font-monospace">
+                                {% if veiculo.chassi %}<div>Chassi: <strong>{{ veiculo.chassi }}</strong></div>{% endif %}
+                                {% if veiculo.numero_motor %}<div>Motor: <strong>{{ veiculo.numero_motor }}</strong></div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Histórico de Ocorrências Vinculadas (BoletimVeiculo) -->
+                        <h6 class="small fw-bold text-uppercase mb-2" style="color: #1ea0ba;">
+                            <i class="bi bi-journal-text me-1"></i>
+                            Passagens em Boletins da GCM ({{ veiculo.historico_boletins.count }})
+                        </h6>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0 small">
+                                <thead class="text-body-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr>
+                                        <th>Nº Boletim</th>
+                                        <th>Data</th>
+                                        <th>Procedimento Adotado</th>
+                                        <th>Situação (DETRAN)</th>
+                                        <th>Natureza / Avarias</th>
+                                        <th>GCM Relator</th>
+                                        <th class="text-end">Cópia / Acesso</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in veiculo.historico_boletins.all %}
+                                        <tr>
+                                            <td class="fw-bold font-monospace">
+                                                {{ item.boletim.numero_boletim|default:item.boletim.pk }}
+                                            </td>
+                                            <td class="text-nowrap">
+                                                {{ item.boletim.data_emissao|date:"d/m/Y"|default:"--" }}
+                                            </td>
+                                            <td>
+                                                <span class="badge 
+                                                    {% if item.procedimento_adotado == 'APREENDIDO' or item.procedimento_adotado == 'REMOVIDO' %}
+                                                        bg-danger
+                                                    {% elif item.procedimento_adotado == 'RETIDO' %}
+                                                        bg-warning text-dark
+                                                    {% elif item.procedimento_adotado == 'LIBERADO_LOCAL' %}
+                                                        bg-success
+                                                    {% else %}
+                                                        bg-secondary
+                                                    {% endif %}">
+                                                    {{ item.get_procedimento_adotado_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-semibold {% if item.situacao_veiculo == 'FURTO_ROUBO' or item.situacao_veiculo == 'CLONADO' %}text-danger{% endif %}">
+                                                    {{ item.get_situacao_veiculo_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold">
+                                                    {{ item.boletim.descricao_natureza|default:item.boletim.tipificacao_ocorrencia|default:"Não informada" }}
+                                                </div>
+                                                {% if item.avarias %}
+                                                    <div class="text-body-secondary" style="font-size: 0.75rem;">
+                                                        <strong>Avarias:</strong> {{ item.avarias }}
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-nowrap">
+                                                {% if item.boletim.relatorgcm %}
+                                                    <strong>{{ item.boletim.relatorgcm.nome_guerra }}</strong>
+                                                    {% if item.boletim.relatorgcm.matricula %}
+                                                        <span class="text-body-secondary">(Mat. {{ item.boletim.relatorgcm.matricula }})</span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    --
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                {% if pode_ver_todos or item.boletim.relatorgcm == gcm_logado %}
+                                                    <a href="{% url 'boletim_detail' item.boletim.pk %}" 
+                                                       target="_blank" 
+                                                       rel="noopener noreferrer" 
+                                                       class="btn btn-outline-primary btn-sm py-0 px-2">
+                                                        <i class="bi bi-box-arrow-up-right me-1"></i> Abrir BI
+                                                    </a>
+                                                {% else %}
+                                                    <span class="badge bg-body-secondary text-body-secondary border fw-normal">
+                                                        Solicitar cópia ao Relator / Comando
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-body-secondary py-2">
+                                                Veículo cadastrado, mas sem ocorrências vinculadas no momento.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card bg-body-tertiary border-0 shadow-sm text-center py-5">
+                    <i class="bi bi-car-front fs-1 text-body-secondary mb-2"></i>
+                    <p class="text-body-secondary mb-0">
+                        Nenhum veículo encontrado com <strong>"{{ q }}"</strong> na base da GCM.
+                    </p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}

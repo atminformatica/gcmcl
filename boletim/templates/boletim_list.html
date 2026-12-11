@@ -174,31 +174,38 @@
                             </div>
 
                             <!-- Rodapé do Card: Botões de Ação -->
+                            <!-- Rodapé do Card: Botões de Ação -->
                             <div class="card-footer bg-transparent border-top-0 px-3 px-sm-4 pb-3 pb-sm-4 pt-0">
                                 <div class="d-flex gap-2">
                                     {% if boletim.status != 'FINALIZADA' %}
-                                        {% if perms.boletim.change_boletim %}
+                                        <!-- Edição restrita estritamente ao GCM Relator -->
+                                        {% if boletim.relatorgcm == request.user.gcm_profile and perms.boletim.change_boletim %}
                                             <a href="{% url 'boletim_update' boletim.id %}" class="btn bg-body-secondary text-body-emphasis border border-warning fw-semibold flex-grow-1">
                                                 Continuar / Editar
                                             </a>
                                         {% endif %}
                                     {% else %}
-                                        <a href="{% url 'boletim_detail' boletim.id %}" class="btn bg-body-secondary text-body-emphasis border border-success fw-semibold flex-grow-1">
-                                            Visualizar PDF
-                                        </a>
+                                        <!-- Visualizar PDF: Relator ou Comando/Superuser -->
+                                        {% if boletim.relatorgcm == request.user.gcm_profile or perms.boletim.ver_todos_boletins or request.user.is_superuser %}
+                                            <a href="{% url 'bulletin_pdf' boletim.id %}" target="_blank" class="btn bg-body-secondary text-body-emphasis border border-success fw-semibold flex-grow-1">
+                                                Visualizar PDF
+                                            </a>
+                                        {% endif %}
                                     {% endif %}
 
-                                    <!-- Botão Detail (Visualizar) -->
-                                    {% if perms.boletim.view_boletim %}
-                                        <a href="{% url 'boletim_detail' boletim.id %}" 
-                                        class="btn bg-body-secondary text-info border" 
-                                        title="Visualizar Detalhes">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
+                                    <!-- Botão Detail (Visualizar Detalhes): Relator ou Comando/Superuser -->
+                                    {% if boletim.relatorgcm == request.user.gcm_profile or perms.boletim.ver_todos_boletins or request.user.is_superuser %}
+                                        {% if perms.boletim.view_boletim %}
+                                            <a href="{% url 'boletim_detail' boletim.id %}" 
+                                            class="btn bg-body-secondary text-info border" 
+                                            title="Visualizar Detalhes">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        {% endif %}
                                     {% endif %}
 
-                                    <!-- Botão Delete (HTMX) - apenas enquanto não finalizada -->
-                                    {% if boletim.status != 'FINALIZADA' and perms.boletim.delete_boletim %}
+                                    <!-- Botão Delete (HTMX) - restrito estritamente ao Relator enquanto não finalizada -->
+                                    {% if boletim.status != 'FINALIZADA' and boletim.relatorgcm == request.user.gcm_profile and perms.boletim.delete_boletim %}
                                         <button type="button" 
                                                 class="btn bg-body-secondary text-danger border"
                                                 title="Excluir Rascunho"
@@ -211,6 +218,7 @@
                                     {% endif %}
                                 </div>
                             </div>
+
 
                         </div>
                     </div>

@@ -57,16 +57,26 @@ class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        # 1. Filtra apenas os boletins onde o usuário logado é o GCM relator
-        gcm_logado = getattr(self.request.user, 'gcm_profile', None)
+        # 1. Filtra apenas os boletins onde o usuário logado e se tem cadastrado como GCM
+        user = self.request.user        
+        
+        gcm_logado = getattr(user, 'gcm_profile', None)
         if not gcm_logado:
             return queryset.none()
 
-        queryset = (
-            queryset
-            .filter(relatorgcm=gcm_logado)
-            .prefetch_related('envolvimentos', 'veiculos_associados', 'guarnicao')
-        )
+        tem_permissao = user.is_superuser or user.has_perm('boletim.ver_todos_boletins')
+        if tem_permissao:
+            queryset = (
+                            queryset
+                            .prefetch_related('envolvimentos', 'veiculos_associados', 'guarnicao')
+            )
+
+        else:
+            queryset = (
+                queryset
+                .filter(relatorgcm=gcm_logado)
+                .prefetch_related('envolvimentos', 'veiculos_associados', 'guarnicao')
+            )
 
         # 2. Captura e limpa os parâmetros de pesquisa
         pesquisar_nome_envolvido = self.request.GET.get('pesquisar_nome_envolvido', '').strip()
@@ -971,3 +981,41 @@ class ReconhecimentoDetalheModalView(LoginRequiredMixin, PermissionRequiredMixin
             'envolvido': envolvido,
             'passagens_autor': passagens_autor,
         })
+
+
+class ConsultaVeiculoView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    """Consulta rápida de veículos por Placa, Chassi ou Nº do Motor com histórico de passagens."""
+    permission_required = 'boletim.view_boletim'
+
+    def get(self, request, *args, **kwargs):
+        if not (request.user.is_superuser or getattr(request.user, 'gcm_profile', None)):
+            return HttpResponse('Acesso restrito ao efetivo da GCM.', status=403)
+
+        q_raw = request.GET.get('q', '').strip().upper()
+        q_limpo = q_raw.replace('-', '').replace(' ', '')
+
+        queryset = Veiculo.objects.prefetch_related(
+            'historico_boletins__boletim__relatorgcm'
+        ).distinct()
+
+        if len(q_limpo) >= 3:
+            veiculos = queryset.filter(
+                Q(placa__icontains=q_limpo) |
+                Q(placa__icontains=q_raw) |
+                Q(chassi__icontains=q_limpo) |
+                Q(numero_motor__icontains=q_limpo)
+            ).order_by('placa')[:15]
+        else:
+            veiculos = queryset.order_by('-id')[:10]
+
+        context = {
+            'veiculos': veiculos,
+            'q': q_raw,
+            'gcm_logado': getattr(request.user, 'gcm_profile', None),
+            'pode_ver_todos': request.user.is_superuser or request.user.has_perm('boletim.ver_todos_boletins'),
+        }
+
+        if request.headers.get('HX-Request'):
+            return render(request, 'partials/lista_consulta_veiculos.html', context)
+
+        return render(request, 'partials/consulta_veiculos.html', context)
