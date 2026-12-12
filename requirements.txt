@@ -28,3 +28,8 @@ tzdata==2026.6
 urllib3==2.8.0
 webencodings==0.6.1
 xhtml2pdf==0.2.29
+# Adicionados para produção (PostgreSQL + Servidor WSGI + Estáticos)
+gunicorn>=23.0.0
+psycopg[binary]>=3.2.0
+dj-database-url>=2.3.0
+whitenoise>=6.8.0

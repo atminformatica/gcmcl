@@ -1,4 +1,3 @@
-# Para que o <input type="datetime-local"> carregue corretamente o valor do banco na tela de edição (UpdateView), no seu settings.py verifique se USE_L10N não está sobrescrevendo o formato ISO, ou garanta que a view passe o dado no formato YYYY-MM-DDTHH:MM (o format='%Y-%m-%dT%H:%M' que já coloquei nos widgets acima resolve isso na maioria dos casos).
 from pathlib import Path
 from dotenv import load_dotenv
 import os
@@ -6,24 +5,44 @@ import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-#busca as variaveis de ambiente em .env
-load_dotenv( BASE_DIR / '.env' )
+# Carrega as variáveis do arquivo .env (em produção o EasyPanel injeta direto no sistema)
+load_dotenv(BASE_DIR / '.env')
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
-SECRET_KEY =os.getenv('SECRET_KEY') #'django-insecure-qq28_-gw_$b4s+_#)ml-%e(ksrqr@-q+rql4(0u43*x!y$%k+s'
+# Define o ambiente: 'dev' (desenvolvimento) ou 'prd' (produção)
+DJANGO_ENV = os.getenv('DJANGO_ENV', 'dev').strip().lower()
+IS_PRD = DJANGO_ENV == 'prd'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Segurança básica
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-chave-apenas-para-dev-local')
+DEBUG = not IS_PRD
 
-#coloque * em ALLOWED_HOSTS permitir qualquer dispositivo 
-# na rede local acesse essa aplicacao
-#e tem que rodar assim:
-#   python manage.py runserver 0.0.0.0:8000
-ALLOWED_HOSTS = ['*']
+# Hosts e CSRF
+if IS_PRD:
+    ALLOWED_HOSTS = [
+        host.strip()
+        for host in os.getenv('ALLOWED_HOSTS', 'https://atminformaticasistemasweb.com').split(',')
+        if host.strip()
+    ]
+    CSRF_TRUSTED_ORIGINS = [
+        origin.strip()
+        for origin in os.getenv('CSRF_TRUSTED_ORIGINS', 'https://atminformaticasistemasweb.com').split(',')
+        if origin.strip()
+    ]
 
+    # Configurações de Proxy Reverso e HTTPS (Cloudflare + EasyPanel)
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
+else:
+    ALLOWED_HOSTS = ['*']
+    CSRF_TRUSTED_ORIGINS = ['http://localhost:8000', 'http://127.0.0.1:8000']
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'http'
+
+# Application definition
 INSTALLED_APPS = [
-    #PADRAO NA INSTALACAO DO DJANGO
+    # PADRAO NA INSTALACAO DO DJANGO
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -32,7 +51,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # APPS DO AUTENTICADOR ALLAUTH
-    'django.contrib.sites', 
+    'django.contrib.sites',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -42,33 +61,31 @@ INSTALLED_APPS = [
     'gcms',
     'boletim',
 
-    # adicionados 
-    'django_cotton'
+    # ADICIONADOS
+    'django_cotton',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Serve arquivos estáticos em produção
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-        # Add the account middleware:
-    "allauth.account.middleware.AccountMiddleware",
+    'allauth.account.middleware.AccountMiddleware',
 ]
-    
+
 ROOT_URLCONF = 'core.urls'
 
-# LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/'
-# LOGOUT_REDIRECT_URL = '/login/'
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [BASE_DIR / 'core' / 'templates'],
-        'APP_DIRS': True, #o que nao achar em dirs, vai procurar nas pastas templates de cada app do projeto
+        'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
@@ -81,13 +98,29 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Banco de Dados: PostgreSQL em 'prd', SQLite em 'dev'
+if IS_PRD:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('POSTGRES_DB', 'gcms_boletim_db'),
+            'USER': os.getenv('POSTGRES_USER', 'django_admin'),
+            'PASSWORD': os.getenv('POSTGRES_PASSWORD', ''),
+            'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
+            'PORT': os.getenv('POSTGRES_PORT', '5432'),
+            'CONN_MAX_AGE': 600,
+            'CONN_HEALTH_CHECKS': True,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -104,77 +137,66 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
-
 LANGUAGE_CODE = 'pt-br'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = False
 
-
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
-
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
+    BASE_DIR / 'static',
 ]
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
-
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Em desenvolvimento, isto faz o Django mostrar o email no terminal em vez de tentar enviar de verdade
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-# O email que vai aparecer como remetente nos testes
-DEFAULT_FROM_EMAIL = 'alexandreinformatica@yahoo.com.br'
+# Configuração de E-mail: SMTP real em 'prd', Console em 'dev'
+if IS_PRD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'https://yahoo.com')
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+    EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 't')
+    EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-#----AUTENTICACAO COM ALLAUTH
-# Do not add ModelBackend solely for username login in Django admin;
-# its login view is not rate limited.
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'alexandreinformatica@yahoo.com.br')
+
+# ---- AUTENTICACAO COM ALLAUTH ----
 AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 SITE_ID = 1
 
-# 1. Define COMO o utilizador pode fazer login (Username, Email ou Ambos)
-# Opções possíveis: 'username' | 'email' | 'username_email'
-# ACCOUNT_AUTHENTICATION_METHOD = 'username_email'
 ACCOUNT_LOGIN_METHODS = {'username', 'email'}
-
-# 2. Torna o preenchimento do email obrigatório no registo (Signup)
-# ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
-
-# 3. Define se o email precisa de ser verificado por link enviado por correio
-# Opções: 'mandatory' (obrigatório) | 'optional' (opcional) | 'none' (nenhuma verificação)
-ACCOUNT_EMAIL_VERIFICATION = 'none'  # Coloque 'none' para testes locais para não travar o login
-
-# Faz o logout acontecer imediatamente sem pedir confirmação
+ACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_LOGOUT_ON_GET = True
-
-# Garante que o utilizador é enviado para a Home após sair
 ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
-# LOGIN SOCIAL GOOGLE COM ALLAUTH
-# SOCIALACCOUNT_PROVIDERS = {
-#     'google': {
-#         # For each OAuth based provider, either add a ``SocialApp``
-#         # (``socialaccount`` app) containing the required client
-#         # credentials, or list them here:
-#         'APP': {
-#             'client_id': '123',
-#             'secret': '456',
-#             'key': ''
-#         }
-#     }
-# }
+# LOGIN SOCIAL GOOGLE COM ALLAUTH (Ativado via variáveis de ambiente)
+if os.getenv('GOOGLE_CLIENT_ID') and os.getenv('GOOGLE_CLIENT_SECRET'):
+    SOCIALACCOUNT_PROVIDERS = {
+        'google': {
+            'APP': {
+                'client_id': os.getenv('GOOGLE_CLIENT_ID'),
+                'secret': os.getenv('GOOGLE_CLIENT_SECRET'),
+                'key': ''
+            }
+        }
+    }
