@@ -7,4 +7,6 @@ urlpatterns = [
     path('gcm/<int:pk>/detail/', views.GcmDetailView.as_view(), name='gcm_detail'),
     path('gcm/<int:pk>/update/', views.GcmUpdateView.as_view(), name='gcm_update'),
     path('gcm/<int:pk>/delete/', views.GcmDeleteView.as_view(), name='gcm_delete'),
+
+    path('htmx/buscar-cep-gcm/', views.BuscarCepHTMXView.as_view(), name='htmx_buscar_cep_gcm'),
 ]

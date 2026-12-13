@@ -39,13 +39,10 @@ from .models import (
     Veiculo,
 )
 
-# import ssl
-# import urllib.request
 import subprocess
-# from django.http import HttpResponse
-# from django.shortcuts import render
-# from django.views import View
-# from django.contrib.auth.mixins import LoginRequiredMixin
+
+import urllib.request
+
 
 class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Boletim
@@ -697,8 +694,49 @@ class BulletinPDFView(LoginRequiredMixin, PermissionRequiredMixin, View):
         else:
             return HttpResponse('Erro ao gerar PDF', status=500)
 
+# class BuscarCepHTMXView(LoginRequiredMixin, View):
+#     """Consulta o ViaCEP via curl do sistema e retorna o bloco de endereço para o HTMX."""
+#     def get(self, request, *args, **kwargs):
+#         cep_bruto = request.GET.get('cep', '')
+#         cep = ''.join(filter(str.isdigit, cep_bruto))
+
+#         if len(cep) != 8:
+#             return HttpResponse(status=204)
+
+#         endereco = ''
+#         bairro = ''
+#         cidade = 'CONSELHEIRO LAFAIETE'
+#         uf = 'MG'
+
+#         try:
+#             url = f'https://viacep.com.br/ws/{cep}/json/'
+#             resultado = subprocess.check_output(
+#                 ['curl', '-s', '--max-time', '5', url],
+#                 text=True
+#             )
+#             dados = json.loads(resultado)
+
+#             if not dados.get('erro'):
+#                 endereco = (dados.get('logradouro') or '').upper()
+#                 bairro = (dados.get('bairro') or '').upper()
+#                 cidade = (dados.get('localidade') or 'CONSELHEIRO LAFAIETE').upper()
+#                 uf = (dados.get('uf') or 'MG').upper()
+#         except Exception as erro:
+#             print(f'Erro ao consultar ViaCEP ({cep}): {erro}')
+#             return HttpResponse(status=204)
+
+#         form_envolvido = EnvolvidoForm(initial={
+#             'endereco': endereco,
+#             'bairro': bairro,
+#             'cidade': cidade,
+#             'uf': uf,
+#         })
+
+#         return render(request, 'partials/campos_endereco_oob.html', {
+#             'form_envolvido': form_envolvido,
+#         })
 class BuscarCepHTMXView(LoginRequiredMixin, View):
-    """Consulta o ViaCEP via curl do sistema e retorna o bloco de endereço para o HTMX."""
+    """Consulta o ViaCEP (Python nativo em produção + fallback curl no WSL) e atualiza o endereço."""
     def get(self, request, *args, **kwargs):
         cep_bruto = request.GET.get('cep', '')
         cep = ''.join(filter(str.isdigit, cep_bruto))
@@ -706,33 +744,35 @@ class BuscarCepHTMXView(LoginRequiredMixin, View):
         if len(cep) != 8:
             return HttpResponse(status=204)
 
-        endereco = ''
-        bairro = ''
-        cidade = 'CONSELHEIRO LAFAIETE'
-        uf = 'MG'
+        url = f'https://viacep.com.br/ws/{cep}/json/'
+        dados = None
 
+        # 1. Tenta via urllib nativo do Python (funciona direto em produção no EasyPanel/Docker)
         try:
-            url = f'https://viacep.com.br/ws/{cep}/json/'
-            resultado = subprocess.check_output(
-                ['curl', '-s', '--max-time', '5', url],
-                text=True
-            )
-            dados = json.loads(resultado)
+            req = urllib.request.Request(url, headers={'User-Agent': 'GCM-Digital/1.0'})
+            contexto_ssl = ssl._create_unverified_context()
+            with urllib.request.urlopen(req, timeout=5, context=contexto_ssl) as response:
+                dados = json.loads(response.read().decode('utf-8'))
+        except Exception:
+            # 2. Fallback para curl (caso esteja rodando localmente no WSL com bug de DNS no Python)
+            try:
+                resultado = subprocess.check_output(
+                    ['curl', '-s', '--max-time', '5', url],
+                    text=True
+                )
+                dados = json.loads(resultado)
+            except Exception as erro:
+                print(f'Erro ao consultar ViaCEP ({cep}): {erro}')
+                return HttpResponse(status=204)
 
-            if not dados.get('erro'):
-                endereco = (dados.get('logradouro') or '').upper()
-                bairro = (dados.get('bairro') or '').upper()
-                cidade = (dados.get('localidade') or 'CONSELHEIRO LAFAIETE').upper()
-                uf = (dados.get('uf') or 'MG').upper()
-        except Exception as erro:
-            print(f'Erro ao consultar ViaCEP ({cep}): {erro}')
+        if not dados or dados.get('erro'):
             return HttpResponse(status=204)
 
         form_envolvido = EnvolvidoForm(initial={
-            'endereco': endereco,
-            'bairro': bairro,
-            'cidade': cidade,
-            'uf': uf,
+            'endereco': (dados.get('logradouro') or '').upper(),
+            'bairro': (dados.get('bairro') or '').upper(),
+            'cidade': (dados.get('localidade') or 'CONSELHEIRO LAFAIETE').upper(),
+            'uf': (dados.get('uf') or 'MG').upper(),
         })
 
         return render(request, 'partials/campos_endereco_oob.html', {

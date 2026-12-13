@@ -5,6 +5,57 @@ from django.http import HttpResponse
 from django.contrib.auth.models import User 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
+import json
+import ssl
+import subprocess
+import urllib.request
+from django.http import HttpResponse
+from django.shortcuts import render
+from django.views import View
+
+class BuscarCepHTMXView(LoginRequiredMixin, View):
+    """Consulta o ViaCEP (Python nativo em produção + fallback curl no WSL) e atualiza o endereço."""
+    def get(self, request, *args, **kwargs):
+        cep_bruto = request.GET.get('cep', '')
+        cep = ''.join(filter(str.isdigit, cep_bruto))
+
+        if len(cep) != 8:
+            return HttpResponse(status=204)
+
+        url = f'https://viacep.com.br/ws/{cep}/json/'
+        dados = None
+
+        # 1. Tenta via urllib nativo do Python (funciona direto em produção no EasyPanel/Docker)
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'GCM-Digital/1.0'})
+            contexto_ssl = ssl._create_unverified_context()
+            with urllib.request.urlopen(req, timeout=5, context=contexto_ssl) as response:
+                dados = json.loads(response.read().decode('utf-8'))
+        except Exception:
+            # 2. Fallback para curl (caso esteja rodando localmente no WSL com bug de DNS no Python)
+            try:
+                resultado = subprocess.check_output(
+                    ['curl', '-s', '--max-time', '5', url],
+                    text=True
+                )
+                dados = json.loads(resultado)
+            except Exception as erro:
+                print(f'Erro ao consultar ViaCEP ({cep}): {erro}')
+                return HttpResponse(status=204)
+
+        if not dados or dados.get('erro'):
+            return HttpResponse(status=204)
+
+        form_envolvido = forms.GcmForm(initial={
+            'endereco': (dados.get('logradouro') or '').upper(),
+            'bairro': (dados.get('bairro') or '').upper(),
+            'cidade': (dados.get('localidade') or 'CONSELHEIRO LAFAIETE').upper(),
+            'uf': (dados.get('uf') or 'MG').upper(),
+        })
+
+        return render(request, 'partials/campos_endereco_oob.html', {
+            'form_envolvido': form_envolvido,
+        })
 
 class GcmListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = models.Gcm

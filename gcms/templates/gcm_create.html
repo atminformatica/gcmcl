@@ -127,12 +127,23 @@
                     <c-_campo_input :field="form.telefone" cols="col-12 col-md-4" label="Telefone" maxlength="15"/>
                     <c-_campo_input :field="form.email" cols="col-12 col-md-8" label="Email"/>
                 </div>
-
-                <hr class="border-secondary-subtle my-3">
-
+                
                 <!-- Endereço -->
                 <div class="row">
-                    <c-_campo_input :field="form.cep" cols="col-12 col-md-2" label="CEP" maxlength="9"/>
+                    <div class="col-12 col-md-2 position-relative">
+                        <c-_campo_input :field="form.cep" cols="w-100" label="CEP" maxlength="9"
+                                        hx-get="{% url 'htmx_buscar_cep_gcm' %}"
+                                        hx-trigger="keyup changed delay:400ms, blur"
+                                        hx-swap="none"
+                                        hx-indicator="#spinner-cep" />
+
+                        <!-- Spinner posicionado no canto direito dentro do campo -->
+                        <div id="spinner-cep" class="htmx-indicator position-absolute end-0 bottom-0 mb-2 me-3">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Buscando CEP...</span>
+                            </div>
+                        </div>
+                    </div>
                     <c-_campo_input :field="form.endereco" cols="col-12 col-md-5" label="Endereço" maxlength="150"/>
                     <c-_campo_input :field="form.numero" cols="col-12 col-md-2" label="Número" maxlength="10"/>
                     <c-_campo_input :field="form.complemento" cols="col-12 col-md-3" label="Complemento" maxlength="60"/>
