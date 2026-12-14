@@ -1,6 +1,8 @@
 from django.urls import reverse_lazy
+from django.shortcuts import redirect
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 from . import models, forms
+from .models import Gcm
 from django.http import HttpResponse
 from django.contrib.auth.models import User 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
@@ -12,6 +14,18 @@ import urllib.request
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.views import View
+from django.contrib import messages
+
+
+def usuario_e_comando_ou_admin(user):
+    """Retorna True se o usuário for superusuário ou pertencer ao grupo Comando."""
+    return (
+        user.is_superuser
+        or user.groups.filter(name__iexact='comando').exists()
+        # or user.has_perm('boletim.ver_todos_boletins')
+        # grupo comando ja tem permissao ver_todos_boletins
+    )
+
 
 class BuscarCepHTMXView(LoginRequiredMixin, View):
     """Consulta o ViaCEP (Python nativo em produção + fallback curl no WSL) e atualiza o endereço."""
@@ -64,13 +78,17 @@ class GcmListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
     permission_required = 'gcms.view_gcm'
 
-    def get_queryset(self):        
+    def get_queryset(self):    
+        user = self.request.user
         queryset = super().get_queryset()
         pesquisar_nome = self.request.GET.get('pesquisar_nome')
         pesquisar_cpf = self.request.GET.get('pesquisar_cpf')
         pesquisar_identidade = self.request.GET.get('pesquisar_identidade')
         pesquisar_matricula = self.request.GET.get('pesquisar_matricula')
-        
+
+        if not usuario_e_comando_ou_admin(user):
+            queryset = queryset.filter(user=user)
+
         if pesquisar_nome:
             queryset = queryset.filter(nome__icontains=pesquisar_nome)                   
             
@@ -92,6 +110,15 @@ class GcmListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['usuarios'] = User.objects.all()
 
+        user = self.request.user
+        e_comando = usuario_e_comando_ou_admin(user)
+        e_grupo_gcm = user.groups.filter(name__iexact='GCM').exists()
+        tem_cadastro_gcm = hasattr(user, 'gcm_profile') and user.gcm_profile is not None
+
+        context['pode_gerenciar_todos'] = e_comando
+        # Libera o botão "Novo" para Comando/Superuser OU para membro do grupo GCM que ainda não tem ficha
+        context['pode_criar_gcm'] = e_comando or (e_grupo_gcm and not tem_cadastro_gcm)
+
         return context
 
 class GcmCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
@@ -101,6 +128,36 @@ class GcmCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     success_url = reverse_lazy('gcm_list')
     permission_required = 'gcm.add_product'
 
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        e_comando = usuario_e_comando_ou_admin(user)
+        e_grupo_gcm = user.groups.filter(name__iexact='GCM').exists()
+        tem_cadastro_gcm = hasattr(user, 'gcm_profile') and user.gcm_profile is not None
+
+        if not e_comando:
+            if not e_grupo_gcm:
+                messages.warning(request, 'Seu usuário ainda não foi incluído no grupo GCM pelo Comando.')
+                return redirect('gcm_list')
+            if tem_cadastro_gcm:
+                messages.info(request, 'Você já possui uma ficha cadastrada. Edite seus dados abaixo.')
+                return redirect('gcm_update', pk=user.gcm_profile.pk)
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Se não for Comando/Admin, trava o campo 'user' no próprio usuário logado
+        if not usuario_e_comando_ou_admin(self.request.user) and 'user' in form.fields:
+            form.fields['user'].initial = self.request.user
+            form.fields['user'].disabled = True
+        return form
+
+    def form_valid(self, form):
+        if not usuario_e_comando_ou_admin(self.request.user):
+            form.instance.user = self.request.user
+        messages.success(self.request, 'Cadastro de GCM realizado com sucesso!')
+        return super().form_valid(form)
+
 class GcmDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model = models.Gcm
     template_name = 'gcm_detail.html'  # Ajuste conforme a pasta dos seus templates
@@ -108,8 +165,10 @@ class GcmDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     permission_required = 'gcms.view_gcm'
 
     def get_queryset(self):
-        # Otimiza a consulta trazendo o relacionamento ForeignKey/OneToOne 'user' de uma vez
-        return super().get_queryset().select_related('user')
+        user = self.request.user
+        if usuario_e_comando_ou_admin(user):
+            return Gcm.objects.all()
+        return Gcm.objects.filter(user=user)
 
 class GcmDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = models.Gcm
@@ -124,6 +183,11 @@ class GcmDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
             return HttpResponse("")
         # Se for formulário tradicional (tela de detalhes), redireciona normalmente
         return super().delete(request, *args, **kwargs)
+    
+    def dispatch(self, request, *args, **kwargs):
+        if not usuario_e_comando_ou_admin(request.user):
+            return HttpResponse('Apenas o Comando ou Superusuário pode excluir cadastros de GCM.', status=403)
+        return super().dispatch(request, *args, **kwargs)
 
 class GcmUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = models.Gcm
@@ -131,3 +195,20 @@ class GcmUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     form_class = forms.GcmForm
     success_url = reverse_lazy('gcm_list')
     permission_required = 'gcms.change_gcm'
+
+    def get_queryset(self):
+        user = self.request.user
+        if usuario_e_comando_ou_admin(user):
+            return Gcm.objects.all()
+        return Gcm.objects.filter(user=user)
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Guarda comum não pode trocar o vínculo de usuário do próprio cadastro
+        if not usuario_e_comando_ou_admin(self.request.user) and 'user' in form.fields:
+            form.fields['user'].disabled = True
+        return form
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Dados cadastrais atualizados com sucesso!')
+        return super().form_valid(form)
