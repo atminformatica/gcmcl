@@ -127,6 +127,11 @@ class BoletimDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
     permission_required = 'boletim.delete_boletim'
     success_url = reverse_lazy('boletim_list')
 
+    def get(self, request, *args, **kwargs):
+        # Impede acesso direto via GET pela URL (exclusão ocorre apenas via POST/DELETE)
+        messages.warning(request, 'Ação inválida. Utilize o botão de exclusão na lista de boletins.')
+        return redirect('boletim_list')
+
     def delete(self, request, *args, **kwargs):
         self.object = self.get_object()
         self.object.delete()
@@ -136,24 +141,38 @@ class BoletimDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
         # Se for formulário tradicional (tela de detalhes), redireciona normalmente
         return super().delete(request, *args, **kwargs)
 
-class BoletimDetailView(LoginRequiredMixin, DetailView):
+
+class BoletimDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model = Boletim
     template_name = 'boletim_detail.html'
     context_object_name = 'boletim'
-    permission_required = 'boletim.change_boletim'
-
+    permission_required = 'boletim.view_boletim'
+   
     def get_queryset(self):
-        return (
+        user = self.request.user
+        queryset = (
             Boletim.objects
             .select_related('relatorgcm', 'coordenar_turno')
             .prefetch_related(
+                # 'envolvimentos__envolvido', nao precisa a de baixo ja traz junto
                 'envolvimentos__envolvido__fotos',
                 'guarnicao',
-                'envolvimentos__envolvido',
                 'veiculos_associados__veiculo',
                 'midias',
             )
         )
+
+        # Superusuário ou grupo Comando (com permissão ver_todos_boletins) acessa qualquer boletim
+        if user.is_superuser or user.groups.filter(name__iexact='Comando').exists():
+            return queryset
+
+        # Guarda comum acessa estritamente os boletins em que foi o Relator
+        gcm_logado = getattr(user, 'gcm_profile', None)
+        if not gcm_logado:
+            return queryset.none()
+
+        return queryset.filter(relatorgcm=gcm_logado)
+
 
 class BoletimIniciarView(LoginRequiredMixin, View):
     # Cria o BI em andamento (sem número boletim ainda) e abre direto a tela de edição.
@@ -175,6 +194,7 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'boletim_update.html'
     permission_required = 'boletim.change_boletim'
     success_url = reverse_lazy('boletim_list')
+    
 
     def dispatch(self, request, *args, **kwargs):
         # Verifica se o usuário logado possui um perfil GCM cadastrado
@@ -1056,6 +1076,8 @@ class ReconhecimentoDetalheModalView(LoginRequiredMixin, PermissionRequiredMixin
         return render(request, 'partials/modal_detalhe_reconhecimento.html', {
             'envolvido': envolvido,
             'passagens_autor': passagens_autor,
+            'gcm_logado': getattr(request.user, 'gcm_profile', None),
+            'pode_ver_todos': request.user.is_superuser or request.user.groups.filter(name__iexact='comando').exists(),
         })
 
 

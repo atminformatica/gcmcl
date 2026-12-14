@@ -78,4 +78,33 @@
         </div>
     </div>
 </div>
+<!-- Diálogo Informativo: Acesso Restrito ao Boletim -->
+<div class="modal fade" id="modalAcessoRestritoReconhecimento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-warning-subtle border-warning">
+                <h5 class="modal-title fw-bold text-uppercase small text-warning-emphasis">
+                    <i class="bi bi-shield-lock-fill me-2"></i>Acesso Restrito ao Boletim de Ocorrência
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body small">
+                <p class="mb-2">
+                    Por medidas de <strong>segurança da informação, cadeia de custódia e conformidade com a LGPD</strong>, o conteúdo integral do <strong>Boletim nº <span id="rec-bi-numero" class="fw-bold font-monospace"></span></strong> está restrito ao agente relator da ocorrência e ao Comando/Supervisão.
+                </p>
+                <div class="p-3 rounded bg-body-tertiary border mb-2">
+                    <div class="text-body-secondary mb-1">Agente Relator Responsável:</div>
+                    <div class="fw-bold text-uppercase" id="rec-bi-relator" style="color: #1ea0ba;"></div>
+                </div>
+                <p class="text-body-secondary mb-0">
+                    Caso necessite de cópia ou detalhes do relato para diligência policial, solicite diretamente ao <strong>GCM Relator</strong> acima ou ao <strong>Comando / CICON</strong>.
+                </p>
+            </div>
+            <div class="modal-footer bg-body-tertiary py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
