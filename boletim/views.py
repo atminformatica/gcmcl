@@ -73,7 +73,7 @@ class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         if not gcm_logado:
             return queryset.none()
 
-        tem_permissao = user.is_superuser or user.has_perm('boletim.ver_todos_boletins')
+        tem_permissao = user.is_superuser or user.groups.filter(name__iexact='comando').exists()
         if tem_permissao:
             queryset = (
                             queryset
