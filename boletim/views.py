@@ -51,6 +51,18 @@ class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 10
     permission_required = 'boletim.view_boletim'
 
+    def dispatch(self, request, *args, **kwargs):
+        # Verifica se o usuário logado possui um perfil GCM cadastrado
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        if not gcm_logado:
+            messages.error(
+                request,
+                'Você precisa concluir seu cadastro funcional de GCM !'
+            )
+            return redirect('gcm_list')
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get_queryset(self):
         queryset = super().get_queryset()
 
@@ -163,6 +175,18 @@ class BoletimUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'boletim_update.html'
     permission_required = 'boletim.change_boletim'
     success_url = reverse_lazy('boletim_list')
+
+    def dispatch(self, request, *args, **kwargs):
+        # Verifica se o usuário logado possui um perfil GCM cadastrado
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        if not gcm_logado:
+            messages.error(
+                request,
+                'Você precisa concluir seu cadastro funcional de GCM antes de lavrar um Boletim de Ocorrência.'
+            )
+            return redirect('gcm_list')
+
+        return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
         gcm_logado = getattr(self.request.user, 'gcm_profile', None)
@@ -943,6 +967,18 @@ class ReconhecimentoSuspeitosView(LoginRequiredMixin, PermissionRequiredMixin, V
     """Galeria de consulta visual de indivíduos com fotografia e registros como AUTOR."""
     permission_required = 'boletim.view_boletim'
 
+    def dispatch(self, request, *args, **kwargs):
+        # Verifica se o usuário logado possui um perfil GCM cadastrado
+        gcm_logado = getattr(request.user, 'gcm_profile', None)
+        if not gcm_logado:
+            messages.error(
+                request,
+                'Você precisa concluir seu cadastro funcional de GCM !'
+            )
+            return redirect('gcm_list')
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request, *args, **kwargs):
         # Garante que apenas GCMs ativos ou superusuários acessem
         if not (request.user.is_superuser or getattr(request.user, 'gcm_profile', None)):
@@ -1027,6 +1063,18 @@ class ConsultaVeiculoView(LoginRequiredMixin, PermissionRequiredMixin, View):
     """Consulta rápida de veículos por Placa, Chassi ou Nº do Motor com histórico de passagens."""
     permission_required = 'boletim.view_boletim'
 
+    def dispatch(self, request, *args, **kwargs):
+            # Verifica se o usuário logado possui um perfil GCM cadastrado
+            gcm_logado = getattr(request.user, 'gcm_profile', None)
+            if not gcm_logado:
+                messages.error(
+                    request,
+                    'Você precisa concluir seu cadastro funcional de GCM.'
+                )
+                return redirect('gcm_list')
+
+            return super().dispatch(request, *args, **kwargs)
+    
     def get(self, request, *args, **kwargs):
         if not (request.user.is_superuser or getattr(request.user, 'gcm_profile', None)):
             return HttpResponse('Acesso restrito ao efetivo da GCM.', status=403)

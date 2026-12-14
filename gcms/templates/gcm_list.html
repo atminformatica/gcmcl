@@ -12,11 +12,21 @@
             <h1 class="fs-4" style="color: #1ea0ba; text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);">
                 Guardas Municipais
             </h1>
-            <div class="btn-toolbar">
-                <a href="{% url 'gcm_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
-                    <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-                    Novo GCM
-                </a>
+            <div class="btn-toolbar">              
+                <!-- Botão no topo do gcm_list.html -->
+                {% if pode_gerenciar_todos %}
+                    <a href="{% url 'gcm_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+                        <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
+                        Novo GCM
+                    </a>
+                {% elif precisa_codigo_acesso %}
+                    <button type="button" 
+                            class="btn btn-primary fw-semibold" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#modalCodigoAcessoGCM">
+                        <i class="bi bi-key-fill me-1"></i> Iniciar Meu Cadastro GCM
+                    </button>
+                {% endif %}
             </div>
         </div>
 
@@ -206,5 +216,43 @@
         </div>
     </div>
 </div>
-    
+
+<!-- Modal: Código de Acesso da Corporação -->
+{% if precisa_codigo_acesso %}
+    <div class="modal fade" id="modalCodigoAcessoGCM" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <form method="post" action="{% url 'gcm_validar_codigo' %}">
+                    {% csrf_token %}
+                    <div class="modal-header bg-body-tertiary">
+                        <h5 class="modal-title fw-bold text-uppercase small" style="color: #1ea0ba;">
+                            <i class="bi bi-shield-lock-fill me-2"></i>Código de Acesso — Corporação GCM
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-body-secondary mb-3">
+                            Para realizar seu cadastro funcional no <strong>GCM Digital</strong>, informe o código de acesso fornecido pelo Comando ou Supervisão.
+                        </p>
+                        <label for="input-codigo-acesso" class="form-label small fw-semibold">Código de Acesso</label>
+                        <input type="password" 
+                            id="input-codigo-acesso"
+                            name="codigo_acesso" 
+                            class="form-control form-control-lg font-monospace text-center" 
+                            placeholder="••••••••" 
+                            required 
+                            autofocus>
+                    </div>
+                    <div class="modal-footer bg-body-tertiary">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i> Validar e Continuar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
 {% endblock %}

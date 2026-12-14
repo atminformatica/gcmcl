@@ -9,4 +9,7 @@ urlpatterns = [
     path('gcm/<int:pk>/delete/', views.GcmDeleteView.as_view(), name='gcm_delete'),
 
     path('htmx/buscar-cep-gcm/', views.BuscarCepHTMXView.as_view(), name='htmx_buscar_cep_gcm'),
+    # para o proprio gcm fazer seu cadastro ele precisa validar o codigo de acesso definido na variavel de ambiente
+    path('validar-codigo/', views.ValidarCodigoAcessoGcmView.as_view(), name='gcm_validar_codigo'),
+
 ]

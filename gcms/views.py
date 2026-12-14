@@ -15,6 +15,9 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.views import View
 from django.contrib import messages
+from django.conf import settings
+from django.contrib.auth.models import Group
+from django.views import View
 
 
 def usuario_e_comando_ou_admin(user):
@@ -71,7 +74,7 @@ class BuscarCepHTMXView(LoginRequiredMixin, View):
             'form_envolvido': form_envolvido,
         })
 
-class GcmListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+class GcmListView(LoginRequiredMixin, ListView):
     model = models.Gcm
     template_name = 'gcm_list.html'
     context_object_name = 'gcms'
@@ -112,35 +115,36 @@ class GcmListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
         user = self.request.user
         e_comando = usuario_e_comando_ou_admin(user)
-        e_grupo_gcm = user.groups.filter(name__iexact='GCM').exists()
         tem_cadastro_gcm = hasattr(user, 'gcm_profile') and user.gcm_profile is not None
 
         context['pode_gerenciar_todos'] = e_comando
-        # Libera o botão "Novo" para Comando/Superuser OU para membro do grupo GCM que ainda não tem ficha
-        context['pode_criar_gcm'] = e_comando or (e_grupo_gcm and not tem_cadastro_gcm)
-
+        context['precisa_codigo_acesso'] = not e_comando and not tem_cadastro_gcm
+        
         return context
 
-class GcmCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+class GcmCreateView(LoginRequiredMixin, CreateView):
     model = models.Gcm
     template_name = 'gcm_create.html'
     form_class = forms.GcmForm
     success_url = reverse_lazy('gcm_list')
-    permission_required = 'gcm.add_product'
+    permission_required = 'gcms.add_gcm'
 
     def dispatch(self, request, *args, **kwargs):
         user = request.user
         e_comando = usuario_e_comando_ou_admin(user)
-        e_grupo_gcm = user.groups.filter(name__iexact='GCM').exists()
         tem_cadastro_gcm = hasattr(user, 'gcm_profile') and user.gcm_profile is not None
 
         if not e_comando:
-            if not e_grupo_gcm:
-                messages.warning(request, 'Seu usuário ainda não foi incluído no grupo GCM pelo Comando.')
-                return redirect('gcm_list')
             if tem_cadastro_gcm:
                 messages.info(request, 'Você já possui uma ficha cadastrada. Edite seus dados abaixo.')
                 return redirect('gcm_update', pk=user.gcm_profile.pk)
+
+            e_grupo_gcm = user.groups.filter(name__iexact='GCM').exists()
+            codigo_validado = request.session.get('codigo_gcm_validado', False)
+
+            if not (e_grupo_gcm or codigo_validado):
+                messages.error(request, 'Informe o código de acesso da corporação antes de iniciar seu cadastro.')
+                return redirect('gcm_list')
 
         return super().dispatch(request, *args, **kwargs)
 
@@ -212,3 +216,22 @@ class GcmUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, 'Dados cadastrais atualizados com sucesso!')
         return super().form_valid(form)
+
+
+class ValidarCodigoAcessoGcmView(LoginRequiredMixin, View):
+    """Valida o código de acesso da corporação e libera o auto-cadastro do GCM."""
+    def post(self, request, *args, **kwargs):
+        codigo_digitado = request.POST.get('codigo_acesso', '').strip()
+        codigo_correto = getattr(settings, 'GCM_CODIGO_ACESSO', '')
+
+        if not codigo_correto or codigo_digitado != codigo_correto:
+            messages.error(request, 'Código de acesso inválido. Solicite o código atualizado ao Comando.')
+            return redirect('gcm_list')
+
+        # Código válido: inclui o usuário no grupo GCM e libera a sessão
+        grupo_gcm, _ = Group.objects.get_or_create(name='gcm')
+        request.user.groups.add(grupo_gcm)
+        request.session['codigo_gcm_validado'] = True
+
+        messages.success(request, 'Código validado! Preencha seus dados cadastrais abaixo.')
+        return redirect('gcm_create')

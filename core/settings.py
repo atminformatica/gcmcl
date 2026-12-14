@@ -11,6 +11,11 @@ load_dotenv(BASE_DIR / '.env')
 # Define o ambiente: 'dev' (desenvolvimento) ou 'prd' (produção)
 DJANGO_ENV = os.getenv('DJANGO_ENV', 'dev').strip().lower()
 IS_PRD = DJANGO_ENV == 'prd'
+import os
+
+# Código de acesso para auto-cadastro de novos GCMs (configure no EasyPanel)
+GCM_CODIGO_ACESSO = os.getenv('GCM_CODIGO_ACESSO', 'GCMCL2026')
+
 
 # Segurança básica
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-chave-apenas-para-dev-local')
