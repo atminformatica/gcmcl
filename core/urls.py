@@ -8,6 +8,8 @@ from core.views import DashboardView
 from django.conf import settings
 from django.conf.urls.static import static
 
+from django.views.generic import TemplateView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -19,6 +21,9 @@ urlpatterns = [
      
     path('', include('gcms.urls')),
     path('', include('boletim.urls')),
+
+    path('documentacao/', TemplateView.as_view(template_name='documentacao.html'), name='documentacao'),
+
 ]
 
 # if settings.DEBUG:

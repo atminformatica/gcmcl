@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <!-- Cabeçalho da Página -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h1 class="h5 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                <i class="bi bi-book-half me-2"></i>Manual Operacional & Documentação do Sistema
+            </h1>
+            <p class="small text-body-secondary mb-0">
+                Guia de uso para o efetivo da Guarda Civil Municipal de Conselheiro Lafaiete e referência técnica de manutenção.
+            </p>
+        </div>
+        <span class="badge bg-body-tertiary text-body-emphasis border px-3 py-2">
+            Versão 1.0 • GCM Digital
+        </span>
+    </div>
+
+    <!-- Navegação em Abas (Bootstrap 5) -->
+    <ul class="nav nav-tabs mb-4" id="docTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="manual-gcm-tab" data-bs-toggle="tab" data-bs-target="#manual-gcm" type="button" role="tab">
+                <i class="bi bi-shield-check me-1"></i> Guia do Agente (GCM)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="tecnico-tab" data-bs-toggle="tab" data-bs-target="#tecnico" type="button" role="tab">
+                <i class="bi bi-code-slash me-1"></i> Regras de Negócio & Manutenção Técnica
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="docTabsContent">
+        <!-- ================================================================== -->
+        <!-- ABA 1: GUIA OPERACIONAL PARA OS GCMs                               -->
+        <!-- ================================================================== -->
+        <div class="tab-pane fade show active" id="manual-gcm" role="tabpanel">
+            <div class="row g-3">
+                <!-- Card 1: Primeiros Passos (Cadastro de Usuário e Ficha GCM) -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-person-badge-fill me-2"></i>1. Primeiros Passos: Acesso e Cadastro Funcional
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ol class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li>
+                                    <strong>Criação de Conta (Login):</strong> Na tela inicial, clique em <em>"Criar Conta"</em> e informe seu nome de usuário, e-mail válido (usado para recuperação de senha) e senha.
+                                </li>
+                                <li>
+                                    <strong>Validação do Código da Corporação:</strong> Após fazer login, acesse o menu <strong>Gerenciar GCMs</strong> e clique em <strong>"Iniciar Meu Cadastro GCM"</strong>. Informe o <strong>Código de Acesso</strong> fornecido pelo Comando/Supervisão.
+                                </li>
+                                <li>
+                                    <strong>Preenchimento da Ficha Funcional:</strong> Preencha seus dados pessoais, CNH, matrícula, endereço e anexe sua <strong>Foto 3x4</strong>.
+                                </li>
+                                <li>
+                                    <strong>Bloqueio Preventivo:</strong> O sistema não permite iniciar um Boletim de Ocorrência antes da conclusão do seu cadastro funcional como GCM.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Fluxo do Boletim de Ocorrência -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-file-earmark-text-fill me-2"></i>2. Lavratura do Boletim de Ocorrência (BI)
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li>
+                                    <strong>Rascunho Automático (Em Andamento):</strong> Ao clicar em <em>"Novo Boletim"</em>, o sistema vincula você automaticamente como <strong>Relator</strong> e salva o registro em modo rascunho. Você pode salvar parcialmente e retomar pelo Dashboard.
+                                </li>
+                                <li>
+                                    <strong>Guarnição, Envolvidos e Veículos:</strong> Utilize os botões de adição rápida (modais) para incluir integrantes da viatura, envolvidos (com busca automática de endereço por CEP) e veículos.
+                                </li>
+                                <li>
+                                    <strong>Finalização e Imutabilidade:</strong> Para clicar em <strong>"Finalizar Boletim"</strong>, é obrigatório informar o <strong>Nº do Boletim (CICON)</strong>. Após finalizado, o BI torna-se <strong>imutável</strong> (somente leitura e impressão de PDF oficial), garantindo a cadeia de custódia.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Anexos Fotográficos, Vídeos e LGPD -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-camera-fill me-2"></i>3. Fotos, Vídeos e Termo de Compromisso (LGPD)
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li>
+                                    <strong>Assinatura Digital Única:</strong> Antes do primeiro envio de imagem ou vídeo, o agente deve assinar o <strong>Termo de Compromisso</strong> (registrando usuário, data/hora e IP), comprometendo-se com a LGPD e a Lei de Abuso de Autoridade (vedadas imagens vexatórias).
+                                </li>
+                                <li>
+                                    <strong>Evidências da Ocorrência (Seção 8):</strong> Aceita fotos (comprimidas automaticamente) e vídeos curtos (`.mp4`, `.mov`, `.webm`) de até <strong>30 MB</strong>.
+                                </li>
+                                <li>
+                                    <strong>Fotos de Envolvidos e Reincidência:</strong> Na Seção 3, clique no ícone de câmera ao lado do envolvido para anexar fotos (rosto, tatuagens, marcas). Sempre que um indivíduo já tiver passagem anterior como <strong>AUTOR</strong>, o sistema exibirá um <strong>alerta vermelho automático</strong> no modal.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Consultas Operacionais e Sigilo -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-search me-2"></i>4. Consultas Operacionais e Sigilo de Dados
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li>
+                                    <strong>Consulta Rápida de Veículos:</strong> Pesquise por Placa (antiga ou Mercosul), Chassi ou Nº do Motor para verificar passagens, procedimento adotado (Apreendido, Retido, Removido) e avarias anteriores.
+                                </li>
+                                <li>
+                                    <strong>Banco de Reconhecimento Visual:</strong> Galeria operacional filtrável por nome, bairro, tatuagem ou tipificação, exibindo exclusivamente indivíduos com foto e registros anteriores como <strong>AUTOR</strong>.
+                                </li>
+                                <li>
+                                    <strong>Regra de Sigilo:</strong> Nas consultas, o agente visualiza apenas o histórico resumido e o nome/matrícula do <strong>GCM Relator</strong>. O acesso ao relato integral do BI é restrito ao próprio Relator e ao Comando.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ================================================================== -->
+        <!-- ABA 2: DOCUMENTAÇÃO TÉCNICA, PERMISSÕES E MANUTENÇÃO               -->
+        <!-- ================================================================== -->
+        <div class="tab-pane fade" id="tecnico" role="tabpanel">
+            <div class="row g-3">
+                <!-- Card A: Stack e Requisitos de Ambiente -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-server me-2"></i>A. Arquitetura, Stack e Requisitos
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li><strong>Backend:</strong> Python 3.14 + Django 5.2 (CBVs com mixins de segurança).</li>
+                                <li><strong>Frontend:</strong> Bootstrap 5.3 (tema adaptativo claro/escuro), Bootstrap Icons, HTMX 2.0 (modais, buscas e uploads sem reload) e <code>django-cotton</code> para componentes de formulário.</li>
+                                <li><strong>Processamento de Mídia & PDF:</strong> <code>Pillow</code> (compressão automática de imagens para JPEG 80% / max 1600px) e <code>WeasyPrint</code> (geração de PDF oficial paginado).</li>
+                                <li><strong>Deploy & Infraestrutura:</strong> Hospedado via Docker no <strong>EasyPanel</strong>. Exige volume persistente montado em <code>/app/media</code> para não perder fotos/vídeos nos redeploys.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card B: Matriz de Grupos e Permissões -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-key-fill me-2"></i>B. Matriz de Grupos e Permissões (RBAC)
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead class="text-uppercase" style="font-size: 0.72rem;">
+                                        <tr>
+                                            <th>Perfil / Grupo</th>
+                                            <th>Escopo de Acesso e Regras</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold">Usuário Recém-Criado</td>
+                                            <td>Sem grupo. Bloqueado de criar BIs; vê apenas o botão de validar o <code>GCM_CODIGO_ACESSO</code>.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-info">Grupo <code>GCM</code></td>
+                                            <td>Adicionado automaticamente ao validar o código. Cria/edita apenas sua própria ficha GCM e seus próprios BIs (enquanto não finalizados).</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-warning">Grupo <code>Comando</code></td>
+                                            <td>Visualiza todos os GCMs e todos os BIs (leitura e PDF), mas <strong>não edita</strong> boletins de outros relatores.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">Superusuário</td>
+                                            <td>Acesso irrestrito ao sistema e ao painel <code>/admin/</code>.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card C: Variáveis de Ambiente Críticas -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-sliders me-2"></i>C. Variáveis de Ambiente (EasyPanel)
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li><code>SECRET_KEY</code>, <code>DEBUG=False</code>, <code>ALLOWED_HOSTS</code> e <code>CSRF_TRUSTED_ORIGINS</code>.</li>
+                                <li><code>GCM_CODIGO_ACESSO</code>: Senha institucional exigida no modal para auto-cadastro de novos agentes no grupo <code>GCM</code> (pode ser rotacionada a qualquer momento no painel).</li>
+                                <li><code>EMAIL_HOST</code>, <code>EMAIL_PORT</code>, <code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code>, <code>EMAIL_USE_TLS</code>: Usados para recuperação de senha e notificação automática aos superusuários via <code>gcms/signals.py</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card D: Pontos de Atenção para Manutenção Futura -->
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 bg-body-tertiary border-0 border-start border-4 shadow-sm" style="border-color: #1ea0ba !important;">
+                        <div class="card-header bg-transparent border-bottom py-2 px-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0" style="color: #1ea0ba;">
+                                <i class="bi bi-wrench-adjustable-circle-fill me-2"></i>D. Guia Rápido de Manutenção
+                            </h2>
+                        </div>
+                        <div class="card-body p-3 small">
+                            <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+                                <li><strong>Modelagem de Veículos:</strong> <code>Veiculo</code> guarda apenas dados físicos permanentes (placa, chassi, cor). Dados variáveis da abordagem (<code>procedimento_adotado</code>, <code>situacao_veiculo</code>, <code>avarias</code>) ficam na tabela intermediária <code>BoletimVeiculo</code>.</li>
+                                <li><strong>Consulta ViaCEP (<code>BuscarCepHTMXView</code>):</strong> Usa <code>urllib.request</code> nativo em produção e fallback via <code>subprocess</code> + <code>curl</code> para ambientes WSL locais.</li>
+                                <li><strong>Próximo Passo (Auditoria):</strong> Instalar <code>django-auditlog</code> e registrar <code>Boletim</code>, <code>Envolvido</code>, <code>Veiculo</code>, <code>Gcm</code>, <code>BoletimMidia</code> e <code>EnvolvidoFoto</code> para rastreabilidade completa de alterações.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
