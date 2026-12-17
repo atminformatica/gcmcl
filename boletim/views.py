@@ -63,6 +63,12 @@ class BoletimListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
         return super().dispatch(request, *args, **kwargs)
 
+    def get_context_data(self, **kwargs):
+            context = super().get_context_data(**kwargs)
+            user = self.request.user
+            context['e_comando'] = user.is_superuser or user.groups.filter(name__iexact='Comando').exists()
+            return context
+    
     def get_queryset(self):
         queryset = super().get_queryset()
 
@@ -161,16 +167,16 @@ class BoletimDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView)
                 'midias',
             )
         )
-
-        # Superusuário ou grupo Comando (com permissão ver_todos_boletins) acessa qualquer boletim
+        # Superusuário ou grupo Comando acessa qualquer boletim
         if user.is_superuser or user.groups.filter(name__iexact='Comando').exists():
             return queryset
 
-        # Guarda comum acessa estritamente os boletins em que foi o Relator
+        # se nao existe gcm referente a esse usuario entao retorna vazio
         gcm_logado = getattr(user, 'gcm_profile', None)
         if not gcm_logado:
             return queryset.none()
 
+        # Guarda comum acessa estritamente os boletins em que foi o Relator
         return queryset.filter(relatorgcm=gcm_logado)
 
 

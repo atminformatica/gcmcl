@@ -7,23 +7,32 @@
 {% block content %}
 <div class="card">
     <div class="card-body">
-        <!-- Cabeçalho da Página -->
-        <div class="mb-3 mt-2 d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center">
-            <h1 class="fs-4" style="color: #1ea0ba; text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);">
-                BOLETIM DE OCORRÊNCIA / INTERVENÇÃO                
+                <!-- Cabeçalho da Página -->
+        <div class="mb-3 mt-2 d-flex justify-content-between align-items-center gap-2">
+            <h1 class="fs-5 fs-md-4 mb-0 fw-bold" style="color: #1ea0ba; text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);">
+                <span class="d-inline d-sm-none">BOLETINS (BI/BO)</span>
+                <span class="d-none d-sm-inline">BOLETIM DE OCORRÊNCIA / INTERVENÇÃO</span>
             </h1>
             
-            <div class="btn-toolbar">
+            <div class="btn-toolbar flex-shrink-0">
                 {% comment %} chama a view boletiminiciar que inicia e redireciona para rota boletim_update {% endcomment %}
-                <a href="{% url 'boletim_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
-                    <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-                    Novo Boletim
+                <a href="{% url 'boletim_create' %}" class="btn btn-primary btn-sm d-flex align-items-center gap-1 px-2 px-sm-3 py-sm-2">
+                    <i class="bi bi-plus-lg"></i>
+                    <span class="d-inline d-sm-none">Novo</span>
+                    <span class="d-none d-sm-inline">Novo Boletim</span>
                 </a>
             </div>
         </div>
-        <p class="small text-body-secondary mb-0">
+
+       {% if e_comando %}
+            <p class="small text-info-emphasis mb-0 fw-semibold">
+                <i class="bi bi-shield-check me-1"></i> Este usuário pode visualizar boletins de TODOS GCM's.
+            </p>
+        {% else %}
+            <p class="small text-body-secondary mb-0">
                 <i class="bi bi-info-circle me-1"></i> Você pode ver apenas os Boletins que foi relator.
-        </p>
+            </p>
+        {% endif %}
 
         <!-- Formulario de pesquisar -->
         <div class="card border-0 shadow-sm mb-4 bg-body-tertiary">
@@ -120,7 +129,7 @@
                                         {% else %}
                                             <span class="me-2" style="color: #FF7A00;">BI</span>
                                         {% endif %}
-                                        <span class="text-body-emphasis">{{ boletim.numero_boletim|default:"S/ Nº CICON" }}</span>
+                                        <span class="text-body-emphasis">{{ boletim.numero_boletim|default:"S/ Nº CICOM" }}</span>
                                     </div>
 
                                     {% if boletim.status == 'EM_ANDAMENTO' %}
@@ -135,7 +144,7 @@
                                 </div>
 
                                 <!-- Linha 2: REDS -->
-                                <div class="pb-3 mb-3 border-bottom">
+                                <div class="pb-1 mb-3 border-bottom">
                                     {% if boletim.numero_reds %}
                                         <span class="small text-body-secondary fw-medium">
                                             REDS: <span class="text-body-emphasis fw-semibold">{{ boletim.numero_reds }}</span>
@@ -143,15 +152,18 @@
                                     {% else %}
                                         <span class="small text-body-secondary fst-italic">REDS não informado</span>
                                     {% endif %}
+                                    <span class="small text-body-secondary fw-medium ps-2">
+                                        RELATOR: <span class="text-body-emphasis fw-semibold">{{ boletim.relatorgcm.nome_guerra }}</span>
+                                    </span>
                                 </div>
 
                                 <!-- Tipificação / Natureza -->
-                                <div class="mb-3">
+                                <div class="mb-2">
                                     <div class="small text-uppercase text-body-secondary fw-semibold mb-1" style="font-size: 0.72rem;">
-                                        Tipificação / Natureza
+                                        Natureza:
                                     </div>
                                     <h6 class="card-title fw-bold text-body-emphasis mb-0">
-                                        {{ boletim.tipificacao_ocorrencia|default:"Tipificação não informada" }}
+                                        {{ boletim.natureza|default:"Natureza não informada" }}
                                     </h6>
                                 </div>
 
@@ -218,7 +230,6 @@
                                     {% endif %}
                                 </div>
                             </div>
-
 
                         </div>
                     </div>

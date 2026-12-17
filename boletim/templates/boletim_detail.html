@@ -16,7 +16,8 @@
 
             <div class="d-flex flex-wrap gap-2">
                 {% if boletim.status != 'FINALIZADA' %}
-                    {% if perms.boletim.change_boletim %}
+                    <!-- Edição restrita estritamente ao GCM Relator -->
+                    {% if boletim.relatorgcm == request.user.gcm_profile and perms.boletim.change_boletim %}
                         <a href="{% url 'boletim_update' boletim.id %}" class="btn btn-warning btn-sm fw-semibold">
                             <i class="bi bi-pencil-square me-1"></i> Continuar / Editar
                         </a>
