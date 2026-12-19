@@ -39,4 +39,7 @@ urlpatterns = [
     path('reconhecimento/<int:envolvido_id>/detalhes/', views.ReconhecimentoDetalheModalView.as_view(), name='reconhecimento_detalhe_modal'),
      # Consulta Rápida de Veículos (Placa / Chassi / Motor)
     path('veiculos/consulta/', views.ConsultaVeiculoView.as_view(), name='consulta_veiculos'),
+    # pegar endereco pelas coordenadas gps
+    path('htmx/gps-endereco/', views.BuscarEnderecoGpsView.as_view(), name='htmx_gps_endereco'),
+
 ]

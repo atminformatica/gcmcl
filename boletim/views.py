@@ -1135,3 +1135,65 @@ class ConsultaVeiculoView(LoginRequiredMixin, PermissionRequiredMixin, View):
             return render(request, 'partials/lista_consulta_veiculos.html', context)
 
         return render(request, 'partials/consulta_veiculos.html', context)
+
+import json
+import ssl
+import urllib.request
+from django.http import JsonResponse
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+class BuscarEnderecoGpsView(LoginRequiredMixin, View):
+    """Converte latitude e longitude em endereço via servidor (sem bloqueios de CORS no iOS)."""
+    def get(self, request, *args, **kwargs):
+        lat = request.GET.get('lat', '').strip()
+        lon = request.GET.get('lon', '').strip()
+
+        if not lat or not lon:
+            return JsonResponse({'erro': 'Coordenadas não informadas.'}, status=400)
+
+        contexto_ssl = ssl._create_unverified_context()
+        resultado = {
+            'rua': '',
+            'numero': '',
+            'bairro': '',
+            'cidade': 'CONSELHEIRO LAFAIETE',
+            'uf': 'MG',
+        }
+
+        # 1. Consulta OpenStreetMap Nominatim (com User-Agent oficial exigido por eles)
+        try:
+            url_nom = f'https://openstreetmap.org{lat}&lon={lon}&accept-language=pt-BR'
+            req_nom = urllib.request.Request(
+                url_nom,
+                headers={'User-Agent': 'GCM-Digital-Conselheiro-Lafaiete/1.0'}
+            )
+            with urllib.request.urlopen(req_nom, timeout=6, context=contexto_ssl) as resp:
+                dados_nom = json.loads(resp.read().decode('utf-8'))
+                addr = dados_nom.get('address', {})
+                resultado['rua'] = (addr.get('road') or addr.get('pedestrian') or addr.get('street') or '').upper()
+                resultado['numero'] = (addr.get('house_number') or '').upper()
+                resultado['bairro'] = (addr.get('suburb') or addr.get('neighbourhood') or addr.get('quarter') or '').upper()
+                resultado['cidade'] = (addr.get('city') or addr.get('town') or addr.get('municipality') or 'CONSELHEIRO LAFAIETE').upper()
+                iso_uf = addr.get('ISO3166-2-lvl4', '')
+                if iso_uf:
+                    resultado['uf'] = iso_uf.replace('BR-', '').upper()
+        except Exception:
+            pass
+
+        # 2. Fallback BigDataCloud caso falte bairro ou cidade
+        if not resultado['rua'] and not resultado['bairro']:
+            try:
+                url_bdc = f'https://bigdatacloud.net{lat}&longitude={lon}&localityLanguage=pt'
+                req_bdc = urllib.request.Request(url_bdc, headers={'User-Agent': 'GCM-Digital/1.0'})
+                with urllib.request.urlopen(req_bdc, timeout=6, context=contexto_ssl) as resp:
+                    dados_bdc = json.loads(resp.read().decode('utf-8'))
+                    resultado['bairro'] = (dados_bdc.get('locality') or '').upper()
+                    resultado['cidade'] = (dados_bdc.get('city') or 'CONSELHEIRO LAFAIETE').upper()
+                    sub = dados_bdc.get('principalSubdivisionCode', '')
+                    if sub:
+                        resultado['uf'] = sub.replace('BR-', '').upper()
+            except Exception as e:
+                return JsonResponse({'erro': f'Falha na consulta externa: {e}'}, status=502)
+
+        return JsonResponse(resultado)

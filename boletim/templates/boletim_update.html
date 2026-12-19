@@ -302,68 +302,47 @@
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Obtendo GPS...';
 
-                async function buscarEnderecoDasCoordenadas(pos) {
+            async function buscarEnderecoDasCoordenadas(pos) {
                 const lat = pos.coords.latitude;
                 const lon = pos.coords.longitude;
 
-                const campoRua = document.getElementById('id_endereco_dofato');
-                const campoNum = document.getElementById('id_numero_dofato');
-                const campoBairro = document.getElementById('id_bairro_dofato');
-                const campoCidade = document.getElementById('id_cidade_dofato');
-                const campoUf = document.getElementById('id_uf_dofato');
-
                 try {
-                    // 1. Tenta primeiro via BigDataCloud (API aberta para navegadores, sem bloqueio CORS)
-                    const urlBDC = `https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=pt`;
-                    const respBDC = await fetch(urlBDC);
-                    const dataBDC = await respBDC.json();
+                    const url = `{% url 'htmx_gps_endereco' %}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;
+                    const resp = await fetch(url);
+                    const data = await resp.json();
 
-                    let rua = '';
-                    let numero = '';
-                    let bairro = (dataBDC.locality || '').toUpperCase();
-                    let cidade = (dataBDC.city || 'CONSELHEIRO LAFAIETE').toUpperCase();
-                    let uf = (dataBDC.principalSubdivisionCode || 'BR-MG').replace('BR-', '').toUpperCase();
-
-                    // 2. Complementa o nome exato da Rua e Número via Nominatim
-                    try {
-                        const urlNom = `https://openstreetmap.org{lat}&lon=${lon}&accept-language=pt-BR`;
-                        const respNom = await fetch(urlNom);
-                        if (respNom.ok) {
-                            const dataNom = await respNom.json();
-                            const addr = dataNom.address || {};
-                            rua = (addr.road || addr.pedestrian || addr.street || '').toUpperCase();
-                            numero = (addr.house_number || '').toUpperCase();
-                            if (addr.suburb || addr.neighbourhood) {
-                                bairro = (addr.suburb || addr.neighbourhood).toUpperCase();
-                            }
-                        }
-                    } catch (e) {
-                        // Se o Nominatim falhar, mantém bairro, cidade e UF obtidos pelo BigDataCloud
+                    if (!resp.ok || data.erro) {
+                        throw new Error(data.erro || 'Não foi possível obter o endereço.');
                     }
 
-                    if (campoRua && rua) campoRua.value = rua;
-                    if (campoNum && numero) campoNum.value = numero;
-                    if (campoBairro && bairro) campoBairro.value = bairro;
-                    if (campoCidade && cidade) campoCidade.value = cidade;
-                    if (campoUf && uf) campoUf.value = uf;
+                    const campoRua = document.getElementById('id_endereco_dofato');
+                    const campoNum = document.getElementById('id_numero_dofato');
+                    const campoBairro = document.getElementById('id_bairro_dofato');
+                    const campoCidade = document.getElementById('id_cidade_dofato');
+                    const campoUf = document.getElementById('id_uf_dofato');
+
+                    if (campoRua && data.rua) campoRua.value = data.rua;
+                    if (campoNum && data.numero) campoNum.value = data.numero;
+                    if (campoBairro && data.bairro) campoBairro.value = data.bairro;
+                    if (campoCidade && data.cidade) campoCidade.value = data.cidade;
+                    if (campoUf && data.uf) campoUf.value = data.uf;
 
                 } catch (erro) {
-                    alert('Erro ao consultar serviço de endereço: ' + erro.message);
+                    alert('Erro ao converter localização em endereço: ' + erro.message);
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = textoOriginal;
                 }
             }
 
-
             function tratarErroGPS(erro) {
                 btn.disabled = false;
                 btn.innerHTML = textoOriginal;
 
                 if (erro.code === 1) {
-                    alert('Permissão negada no iPhone: vá em Ajustes > Privacidade > Serviços de Localização > Chrome/Brave e marque "Durante o Uso do App".');
+                    alert('Permissão negada no celular: vá em Ajustes > Privacidade > Serviços de Localização > Navegador e marque "Durante o Uso do App".');
                 } else if (erro.code === 2) {
-                    alert('Sinal de GPS indisponível no momento (tente em local aberto ou verifique o Wi-Fi).');
+                    alert('Sinal de GPS indisponível no momento. Tente em local aberto ou verifique o Wi-Fi.');
                 } else if (erro.code === 3) {
                     alert('Tempo esgotado ao buscar o GPS. Tente clicar novamente.');
                 } else {
@@ -371,7 +350,7 @@
                 }
             }
 
-            // Tenta primeiro com alta precisão; se der timeout no iOS, faz fallback automático para precisão padrão
+            // Tenta primeiro com alta precisão; se demorar no iOS, faz fallback automático para precisão padrão
             navigator.geolocation.getCurrentPosition(
                 buscarEnderecoDasCoordenadas,
                 function(erro) {
