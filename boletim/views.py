@@ -1136,15 +1136,12 @@ class ConsultaVeiculoView(LoginRequiredMixin, PermissionRequiredMixin, View):
 
         return render(request, 'partials/consulta_veiculos.html', context)
 
-import json
-import ssl
-import urllib.request
+
+
 from django.http import JsonResponse
-from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
 
 class BuscarEnderecoGpsView(LoginRequiredMixin, View):
-    """Converte latitude e longitude em endereço via servidor (sem bloqueios de CORS no iOS)."""
+    """Converte latitude e longitude em endereço via servidor."""
     def get(self, request, *args, **kwargs):
         lat = request.GET.get('lat', '').strip()
         lon = request.GET.get('lon', '').strip()
@@ -1161,7 +1158,7 @@ class BuscarEnderecoGpsView(LoginRequiredMixin, View):
             'uf': 'MG',
         }
 
-        # 1. Consulta OpenStreetMap Nominatim (com User-Agent oficial exigido por eles)
+        # 1. Consulta OpenStreetMap Nominatim (caminho completo /reverse)
         try:
             url_nom = f'https://openstreetmap.org{lat}&lon={lon}&accept-language=pt-BR'
             req_nom = urllib.request.Request(
@@ -1181,7 +1178,7 @@ class BuscarEnderecoGpsView(LoginRequiredMixin, View):
         except Exception:
             pass
 
-        # 2. Fallback BigDataCloud caso falte bairro ou cidade
+        # 2. Fallback BigDataCloud (caminho completo /data/reverse-geocode-client)
         if not resultado['rua'] and not resultado['bairro']:
             try:
                 url_bdc = f'https://bigdatacloud.net{lat}&longitude={lon}&localityLanguage=pt'

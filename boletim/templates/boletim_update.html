@@ -308,8 +308,15 @@
 
                 try {
                     const url = `{% url 'htmx_gps_endereco' %}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;
-                    const resp = await fetch(url);
-                    const data = await resp.json();
+                    const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const texto = await resp.text();
+
+                    let data;
+                    try {
+                        data = JSON.parse(texto);
+                    } catch (e) {
+                        throw new Error('O servidor retornou uma resposta inesperada (verifique o redeploy).');
+                    }
 
                     if (!resp.ok || data.erro) {
                         throw new Error(data.erro || 'Não foi possível obter o endereço.');
@@ -350,7 +357,6 @@
                 }
             }
 
-            // Tenta primeiro com alta precisão; se demorar no iOS, faz fallback automático para precisão padrão
             navigator.geolocation.getCurrentPosition(
                 buscarEnderecoDasCoordenadas,
                 function(erro) {
