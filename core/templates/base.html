@@ -226,6 +226,59 @@
                 });
             });
         </script>
+
+        <!-- Script ADICIONAR MASCARAS AOS INPUTS -->
+        <script>
+            // Máscaras automáticas leves (Vanilla JS + Delegação de Eventos + Suporte livre ao Backspace)
+            document.addEventListener('input', function(e) {
+                const el = e.target;
+                if (!el || el.tagName !== 'INPUT') return;
+
+                // Se o usuário estiver apagando (Backspace / Delete), não reaplica pontuação para não travar
+                if (e.inputType && e.inputType.startsWith('delete')) return;
+
+                const nome = (el.name || '').toLowerCase();
+                const mask = el.dataset.mask || '';
+
+                // 1. Máscara de CPF (000.000.000-00)
+                if (mask === 'cpf' || nome === 'cpf') {
+                    let v = el.value.replace(/\D/g, '').slice(0, 11);
+                    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+                    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+                    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                    el.value = v;
+                }
+
+                // 2. Máscara de Telefone / Celular ((00) 00000-0000 ou (00) 0000-0000)
+                else if (mask === 'telefone' || nome === 'telefone' || nome === 'celular') {
+                    let v = el.value.replace(/\D/g, '').slice(0, 11);
+                    if (v.length > 10) {
+                        v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+                    } else if (v.length > 6) {
+                        v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+                    } else if (v.length > 2) {
+                        v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+                    } else if (v.length > 0) {
+                        v = v.replace(/^(\d*)/, '($1');
+                    }
+                    el.value = v;
+                }
+
+                // 3. Máscara de CEP (00000-000)
+                else if (mask === 'cep' || nome === 'cep') {
+                    let v = el.value.replace(/\D/g, '').slice(0, 8);
+                    v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+                    el.value = v;
+                }
+
+                // 4. Máscara de Placa (Antiga ABC1234 ou Mercosul ABC1D23)
+                else if (mask === 'placa' || nome === 'placa') {
+                    el.value = el.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 7);
+                }
+            });
+        </script>
+
+
         {% block extra_js %}{% endblock %}
     </body>
 </html>
