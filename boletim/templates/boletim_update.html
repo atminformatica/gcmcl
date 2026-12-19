@@ -302,31 +302,44 @@
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Obtendo GPS...';
 
-            async function buscarEnderecoDasCoordenadas(pos) {
+                async function buscarEnderecoDasCoordenadas(pos) {
                 const lat = pos.coords.latitude;
                 const lon = pos.coords.longitude;
 
+                const campoRua = document.getElementById('id_endereco_dofato');
+                const campoNum = document.getElementById('id_numero_dofato');
+                const campoBairro = document.getElementById('id_bairro_dofato');
+                const campoCidade = document.getElementById('id_cidade_dofato');
+                const campoUf = document.getElementById('id_uf_dofato');
+
                 try {
-                    const url = `https://openstreetmap.org{lat}&lon=${lon}&accept-language=pt-BR`;
-                    const resp = await fetch(url);
-                    const data = await resp.json();
-                    const addr = data.address || {};
+                    // 1. Tenta primeiro via BigDataCloud (API aberta para navegadores, sem bloqueio CORS)
+                    const urlBDC = `https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=pt`;
+                    const respBDC = await fetch(urlBDC);
+                    const dataBDC = await respBDC.json();
 
-                    const rua = (addr.road || addr.pedestrian || addr.street || '').toUpperCase();
-                    const numero = (addr.house_number || '').toUpperCase();
-                    const bairro = (addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '').toUpperCase();
-                    const cidade = (addr.city || addr.town || addr.municipality || 'CONSELHEIRO LAFAIETE').toUpperCase();
+                    let rua = '';
+                    let numero = '';
+                    let bairro = (dataBDC.locality || '').toUpperCase();
+                    let cidade = (dataBDC.city || 'CONSELHEIRO LAFAIETE').toUpperCase();
+                    let uf = (dataBDC.principalSubdivisionCode || 'BR-MG').replace('BR-', '').toUpperCase();
 
-                    let uf = 'MG';
-                    if (addr['ISO3166-2-lvl4']) {
-                        uf = addr['ISO3166-2-lvl4'].replace('BR-', '').toUpperCase();
+                    // 2. Complementa o nome exato da Rua e Número via Nominatim
+                    try {
+                        const urlNom = `https://openstreetmap.org{lat}&lon=${lon}&accept-language=pt-BR`;
+                        const respNom = await fetch(urlNom);
+                        if (respNom.ok) {
+                            const dataNom = await respNom.json();
+                            const addr = dataNom.address || {};
+                            rua = (addr.road || addr.pedestrian || addr.street || '').toUpperCase();
+                            numero = (addr.house_number || '').toUpperCase();
+                            if (addr.suburb || addr.neighbourhood) {
+                                bairro = (addr.suburb || addr.neighbourhood).toUpperCase();
+                            }
+                        }
+                    } catch (e) {
+                        // Se o Nominatim falhar, mantém bairro, cidade e UF obtidos pelo BigDataCloud
                     }
-
-                    const campoRua = document.getElementById('id_endereco_dofato');
-                    const campoNum = document.getElementById('id_numero_dofato');
-                    const campoBairro = document.getElementById('id_bairro_dofato');
-                    const campoCidade = document.getElementById('id_cidade_dofato');
-                    const campoUf = document.getElementById('id_uf_dofato');
 
                     if (campoRua && rua) campoRua.value = rua;
                     if (campoNum && numero) campoNum.value = numero;
@@ -335,12 +348,13 @@
                     if (campoUf && uf) campoUf.value = uf;
 
                 } catch (erro) {
-                    alert('Coordenadas obtidas, mas não foi possível converter em endereço. Tente novamente.');
+                    alert('Erro ao consultar serviço de endereço: ' + erro.message);
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = textoOriginal;
                 }
             }
+
 
             function tratarErroGPS(erro) {
                 btn.disabled = false;

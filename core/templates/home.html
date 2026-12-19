@@ -165,7 +165,7 @@
                                     <strong class="text-body-emphasis">
                                         BI {{ bi.numero_boletim|default:"S/N (Rascunho)" }}
                                     </strong>
-                                    <small class="text-body-secondary">• {{ bi.get_tipo_boletim_display }}</small>
+                                    {% comment %} <small class="text-body-secondary">• {{ bi.get_tipo_boletim_display }}</small> {% endcomment %}
                                 </div>
                                 <div class="small text-body-secondary">
                                     {{ bi.tipificacao_ocorrencia|default:"Tipificação pendente" }} — 
