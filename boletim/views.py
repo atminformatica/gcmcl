@@ -1157,7 +1157,6 @@ class BuscarEnderecoGpsView(LoginRequiredMixin, View):
             'cidade': 'CONSELHEIRO LAFAIETE',
             'uf': 'MG',
         }
-
         # 1. Consulta OpenStreetMap Nominatim (caminho completo /reverse)
         try:
             url_nom = f'https://openstreetmap.org{lat}&lon={lon}&accept-language=pt-BR'
