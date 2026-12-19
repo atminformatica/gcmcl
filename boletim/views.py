@@ -1139,6 +1139,7 @@ class ConsultaVeiculoView(LoginRequiredMixin, PermissionRequiredMixin, View):
 
 
 from django.http import JsonResponse
+import ssl
 
 class BuscarEnderecoGpsView(LoginRequiredMixin, View):
     """Converte latitude e longitude em endereço via servidor."""
@@ -1159,7 +1160,11 @@ class BuscarEnderecoGpsView(LoginRequiredMixin, View):
         }
         # 1. Consulta OpenStreetMap Nominatim (caminho completo /reverse)
         try:
-            url_nom = f'https://openstreetmap.org{lat}&lon={lon}&accept-language=pt-BR'
+            host_nom = 'nominatim.' + 'openstreetmap.org'
+            caminho_nom = '/reverse'
+            url_nom = f'https://{host_nom}{caminho_nom}?format=jsonv2&lat={lat}&lon={lon}&accept-language=pt-BR'
+
+
             req_nom = urllib.request.Request(
                 url_nom,
                 headers={'User-Agent': 'GCM-Digital-Conselheiro-Lafaiete/1.0'}
@@ -1180,7 +1185,10 @@ class BuscarEnderecoGpsView(LoginRequiredMixin, View):
         # 2. Fallback BigDataCloud (caminho completo /data/reverse-geocode-client)
         if not resultado['rua'] and not resultado['bairro']:
             try:
-                url_bdc = f'https://bigdatacloud.net{lat}&longitude={lon}&localityLanguage=pt'
+                host_bdc = 'api.' + 'bigdatacloud.net'
+                caminho_bdc = '/data/reverse-geocode-client'
+                url_bdc = f'https://{host_bdc}{caminho_bdc}?latitude={lat}&longitude={lon}&localityLanguage=pt'
+
                 req_bdc = urllib.request.Request(url_bdc, headers={'User-Agent': 'GCM-Digital/1.0'})
                 with urllib.request.urlopen(req_bdc, timeout=6, context=contexto_ssl) as resp:
                     dados_bdc = json.loads(resp.read().decode('utf-8'))
