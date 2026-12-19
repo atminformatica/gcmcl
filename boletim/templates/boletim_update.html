@@ -302,55 +302,77 @@
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Obtendo GPS...';
 
-            navigator.geolocation.getCurrentPosition(
-                async function(pos) {
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
+            async function buscarEnderecoDasCoordenadas(pos) {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
 
-                    try {
-                        const resp = await fetch(`https://openstreetmap.org{lat}&lon=${lon}&accept-language=pt-BR`);
-                        const data = await resp.json();
-                        const addr = data.address || {};
+                try {
+                    const url = `https://openstreetmap.org{lat}&lon=${lon}&accept-language=pt-BR`;
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    const addr = data.address || {};
 
-                        const rua = (addr.road || addr.pedestrian || addr.street || '').toUpperCase();
-                        const numero = (addr.house_number || '').toUpperCase();
-                        const bairro = (addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '').toUpperCase();
-                        const cidade = (addr.city || addr.town || addr.municipality || 'CONSELHEIRO LAFAIETE').toUpperCase();
+                    const rua = (addr.road || addr.pedestrian || addr.street || '').toUpperCase();
+                    const numero = (addr.house_number || '').toUpperCase();
+                    const bairro = (addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '').toUpperCase();
+                    const cidade = (addr.city || addr.town || addr.municipality || 'CONSELHEIRO LAFAIETE').toUpperCase();
 
-                        // Mapeia sigla da UF (Minas Gerais -> MG)
-                        let uf = 'MG';
-                        if (addr['ISO3166-2-lvl4']) {
-                            uf = addr['ISO3166-2-lvl4'].replace('BR-', '').toUpperCase();
-                        }
-
-                        // Preenche os inputs do Boletim pelos IDs padrão do Django
-                        const campoRua = document.getElementById('id_endereco_dofato');
-                        const campoNum = document.getElementById('id_numero_dofato');
-                        const campoBairro = document.getElementById('id_bairro_dofato');
-                        const campoCidade = document.getElementById('id_cidade_dofato');
-                        const campoUf = document.getElementById('id_uf_dofato');
-
-                        if (campoRua && rua) campoRua.value = rua;
-                        if (campoNum && numero) campoNum.value = numero;
-                        if (campoBairro && bairro) campoBairro.value = bairro;
-                        if (campoCidade && cidade) campoCidade.value = cidade;
-                        if (campoUf && uf) campoUf.value = uf;
-
-                    } catch (erro) {
-                        alert('Não foi possível converter as coordenadas em endereço. Tente novamente.');
-                    } finally {
-                        btn.disabled = false;
-                        btn.innerHTML = textoOriginal;
+                    let uf = 'MG';
+                    if (addr['ISO3166-2-lvl4']) {
+                        uf = addr['ISO3166-2-lvl4'].replace('BR-', '').toUpperCase();
                     }
-                },
-                function(erro) {
+
+                    const campoRua = document.getElementById('id_endereco_dofato');
+                    const campoNum = document.getElementById('id_numero_dofato');
+                    const campoBairro = document.getElementById('id_bairro_dofato');
+                    const campoCidade = document.getElementById('id_cidade_dofato');
+                    const campoUf = document.getElementById('id_uf_dofato');
+
+                    if (campoRua && rua) campoRua.value = rua;
+                    if (campoNum && numero) campoNum.value = numero;
+                    if (campoBairro && bairro) campoBairro.value = bairro;
+                    if (campoCidade && cidade) campoCidade.value = cidade;
+                    if (campoUf && uf) campoUf.value = uf;
+
+                } catch (erro) {
+                    alert('Coordenadas obtidas, mas não foi possível converter em endereço. Tente novamente.');
+                } finally {
                     btn.disabled = false;
                     btn.innerHTML = textoOriginal;
-                    alert('Permissão de localização negada ou sinal de GPS indisponível no momento.');
+                }
+            }
+
+            function tratarErroGPS(erro) {
+                btn.disabled = false;
+                btn.innerHTML = textoOriginal;
+
+                if (erro.code === 1) {
+                    alert('Permissão negada no iPhone: vá em Ajustes > Privacidade > Serviços de Localização > Chrome/Brave e marque "Durante o Uso do App".');
+                } else if (erro.code === 2) {
+                    alert('Sinal de GPS indisponível no momento (tente em local aberto ou verifique o Wi-Fi).');
+                } else if (erro.code === 3) {
+                    alert('Tempo esgotado ao buscar o GPS. Tente clicar novamente.');
+                } else {
+                    alert('Erro ao obter localização: ' + erro.message);
+                }
+            }
+
+            // Tenta primeiro com alta precisão; se der timeout no iOS, faz fallback automático para precisão padrão
+            navigator.geolocation.getCurrentPosition(
+                buscarEnderecoDasCoordenadas,
+                function(erro) {
+                    if (erro.code === 3 || erro.code === 2) {
+                        navigator.geolocation.getCurrentPosition(
+                            buscarEnderecoDasCoordenadas,
+                            tratarErroGPS,
+                            { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+                        );
+                    } else {
+                        tratarErroGPS(erro);
+                    }
                 },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
         }
     </script>
-
 {% endblock %}
